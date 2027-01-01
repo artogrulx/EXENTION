@@ -1,0 +1,22 @@
+name: Problem
+description: Something does not work or sounds wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do and what did you expect? You can write in English, Azerbaijani or Russian.
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options: [Popup, Studio, Sound of an instrument, MP3 or WAV export, Website, Translation]
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes: { label: Browser and system, placeholder: 'Edge 140, Windows 11' }
+  - type: input
+    id: version
+    attributes: { label: Extension version, description: Shown on the extensions page }

@@ -1,5 +1,5 @@
 // Interface text in Azerbaijani, Russian and English, and the language switch.
-const TEXT = {
+export const TEXT = {
   az: {
     qanun: 'Qanun', guitar: 'Gitara', drum: 'Baraban', piano: 'Piano',
     notes: ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'Si♭', 'Si'],

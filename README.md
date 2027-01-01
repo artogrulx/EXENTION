@@ -1,5 +1,8 @@
 # EXENTION Music Studio
 
+[![CI](https://github.com/artogrulx/EXENTION/actions/workflows/ci.yml/badge.svg)](https://github.com/artogrulx/EXENTION/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/artogrulx/EXENTION/actions/workflows/codeql.yml/badge.svg)](https://github.com/artogrulx/EXENTION/actions/workflows/codeql.yml)
+
 A Chrome extension (Manifest V3) for making music in the browser with four instruments: **qanun,
 guitar, drums and piano**. The interface is in
 Azerbaijani, Russian and English.
@@ -40,13 +43,18 @@ Needs Chrome 116 or newer, or another Chromium browser such as Edge or Brave.
 
 ## Website
 
-GitHub Pages serves the `github-pages` branch as the website, so its demo is the real app.
+The Website workflow copies `main` to the `github-pages` branch, which GitHub Pages serves, so its demo is the real app.
 
 | File | Purpose |
 | --- | --- |
 | `index.html`, `az.html`, `ru.html`, `privacy.html` | Pages in English, Azerbaijani and Russian |
 | `site/site.js` | Store links: fill in `STORES` to show store buttons |
-| `site/build-zip.sh` | Rebuilds the download. Run it after changing the app |
+| `scripts/build-zip.sh` | Rebuilds the download. Run it after changing the app |
+
+## Develop
+
+`npm ci`, then `npm start`, `npm run lint` and `npm test`. See [CONTRIBUTING.md](CONTRIBUTING.md) and
+[AGENTS.md](AGENTS.md).
 
 ## License
 

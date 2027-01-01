@@ -1,0 +1,37 @@
+# Copies the wiki/ folder to the repository's wiki.
+name: Wiki
+on:
+  push:
+    branches: [main]
+    paths: [wiki/**, .github/workflows/wiki.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: wiki
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          target="$RUNNER_TEMP/wiki"
+          if ! git clone -q "https://github.com/$GITHUB_REPOSITORY.wiki.git" "$target"; then
+            echo "::warning::The wiki is empty. Create its first page on the Wiki tab, then run this again."
+            exit 0
+          fi
+          cp wiki/*.md "$target/"
+          cd "$target"
+          git add -A
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -qm "Update from $GITHUB_SHA"
+          git push -q
