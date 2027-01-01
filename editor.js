@@ -11,7 +11,7 @@ const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 let song = loadSaved();
 let selected = 'qanun';
 let selection = new Set(); // Selected note objects of the current instrument.
-let undoStack = [];
+const undoStack = [];
 let redoStack = [];
 
 function saveSong() {

@@ -1,0 +1,23 @@
+{
+  "name": "exention-music-studio",
+  "version": "5.0.0",
+  "private": true,
+  "description": "Development tools for EXENTION. The extension itself has no dependencies to install.",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "lint": "eslint .",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:e2e": "playwright test",
+    "build": "scripts/build-zip.sh",
+    "start": "node tests/server.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.1"
+  }
+}
