@@ -1,7 +1,6 @@
 import { INSTRUMENTS, TUNINGS } from './instruments.js';
 import { Player, STEPS_PER_BAR, totalSteps, renderSong, encodeMp3, encodeWav } from './engine.js';
 import { IDS, emptySong, cleanSong, demoSong } from './song.js';
-import { addFile } from './library.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -632,7 +631,7 @@ $('file').addEventListener('change', async () => {
   }
 });
 
-const exportButtons = ['mp3', 'wav', 'to-player'].map($);
+const exportButtons = ['mp3', 'wav'].map($);
 async function exportSong(make, done) {
   if (!IDS.some((id) => song.tracks[id].notes.some((n) => n.s < totalSteps(song)))) {
     setStatus('Mahnı boşdur. Əvvəlcə not əlavə edin.', true);
@@ -657,10 +656,6 @@ $('mp3').addEventListener('click', () => exportSong(toMp3, (blob) => {
 $('wav').addEventListener('click', () => exportSong(encodeWav, (blob) => {
   download(blob, fileName('wav'));
   setStatus('WAV yükləndi.');
-}));
-$('to-player').addEventListener('click', () => exportSong(toMp3, async (blob) => {
-  await addFile(new File([blob], fileName('mp3'), { type: 'audio/mpeg' }));
-  setStatus('Mahnı pleyerə əlavə olundu.');
 }));
 
 /* ---------- Start ---------- */
