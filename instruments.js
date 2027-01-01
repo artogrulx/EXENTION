@@ -45,10 +45,13 @@ function noiseSource(seed) {
   };
 }
 
-/** Karplus-Strong plucked string, added into `out`. */
-function pluck(out, freq, { seed, position, softness, damping, decay, level = 1 }) {
+/**
+ * Karplus-Strong plucked string, added into `out`. More `passes` through the loop
+ * filter absorb high tones faster: few sound like metal, many like nylon.
+ */
+function pluck(out, freq, { seed, position, softness, damping, decay, passes = 1 }) {
   const period = RATE / freq;
-  const delay = period - damping; // The loop filter itself delays by `damping` samples.
+  const delay = period - damping * passes; // Each filter pass delays by `damping` samples.
   const size = Math.floor(delay - 0.1);
   const fraction = delay - size;
   const allpass = (1 - fraction) / (1 + fraction);
@@ -64,14 +67,18 @@ function pluck(out, freq, { seed, position, softness, damping, decay, level = 1 
   for (let i = 0; i < size; i++) line[i] -= mean;
 
   let at = 0;
-  let lastX = 0;
+  const last = new Float32Array(passes);
   let apX = 0;
   let apY = 0;
   for (let i = 0; i < out.length; i++) {
     const x = line[at];
-    out[i] += x * level;
-    const filtered = ((1 - damping) * x + damping * lastX) * loss;
-    lastX = x;
+    out[i] += x;
+    let filtered = x * loss;
+    for (let p = 0; p < passes; p++) {
+      const input = filtered;
+      filtered = (1 - damping) * input + damping * last[p];
+      last[p] = input;
+    }
     apY = allpass * (filtered - apY) + apX;
     apX = filtered;
     line[at] = apY;
@@ -98,14 +105,18 @@ function resonate(data, freq, q, amount) {
 const seconds = (s) => new Float32Array(Math.round(s * RATE));
 
 function qanunNote(pitch) {
-  const out = seconds(3);
+  const out = seconds(2.6);
+  const freq = hz(pitch);
+  // Nylon soaks up the same high tones on every string, so low strings need more passes.
+  const passes = Math.max(2, Math.round(900 / freq));
   // Each qanun course has three strings, never tuned perfectly alike.
-  [-2.5, 0, 2].forEach((cents, i) =>
+  [-1.2, 0, 1].forEach((cents, i) =>
     pluck(out, hz(pitch + cents / 100), {
-      seed: pitch * 31 + i, position: 0.09, softness: 0.12, damping: 0.22, decay: 2.6,
+      seed: pitch * 31 + i, position: 0.14, softness: 0.5, damping: 0.5, decay: 2.2, passes,
     }));
-  resonate(out, 320, 2, 0.5);
-  resonate(out, 2400, 1.2, 0.4);
+  // Wooden box and the skin under the bridge.
+  resonate(out, 190, 2, 0.5);
+  resonate(out, 420, 1.5, 0.5);
   return out;
 }
 
