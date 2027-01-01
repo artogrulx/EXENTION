@@ -3,7 +3,7 @@
   "name": "EXENTION Music Studio",
   "short_name": "EXENTION",
   "description": "Music editor with qanun, guitar, drums and piano. Compose, record and export MP3 or WAV.",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "minimum_chrome_version": "116",
   "action": {
     "default_title": "EXENTION",

@@ -17,7 +17,7 @@ const DRUMS = ['Kik', 'Snare', 'Çırtma', 'Hi-hat bağlı', 'Hi-hat açıq', 'T
 
 export const INSTRUMENTS = {
   qanun: { name: 'Qanun', color: '#f0b03c', rows: pitchRows(45, 88), center: 69, gain: 0.5, pan: -0.25, release: 0.5, room: 0.28 },
-  guitar: { name: 'Gitara', color: '#8fc98b', rows: pitchRows(40, 84), center: 60, gain: 0.55, pan: 0.25, release: 0.12, room: 0.16, strum: 0.014 },
+  guitar: { name: 'Gitara', color: '#8fc98b', rows: pitchRows(40, 84), center: 60, gain: 0.6, pan: 0.25, release: 0.3, room: 0.22, strum: 0.018 },
   drum: {
     name: 'Baraban', color: '#ec6a52', gain: 0.75, pan: 0, release: null, room: 0.08,
     rows: DRUMS.map((label, pitch) => ({ pitch, label, black: false })).reverse(),
@@ -121,10 +121,29 @@ function qanunNote(pitch) {
 }
 
 function guitarNote(pitch) {
-  const out = seconds(3.5);
-  pluck(out, hz(pitch), { seed: pitch * 17, position: 0.2, softness: 0.55, damping: 0.45, decay: 4 });
-  resonate(out, 105, 3, 0.9);
-  resonate(out, 210, 3, 0.6);
+  const out = seconds(4);
+  const freq = hz(pitch);
+  const passes = Math.max(1, Math.round(300 / freq));
+  // A string swings in two directions: one fades quickly into the body, the other rings on.
+  for (const [cents, decay] of [[-0.3, 1.3], [0.3, 4.5]]) {
+    pluck(out, hz(pitch + cents / 100), {
+      seed: pitch * 17, position: 0.21, softness: 0.28, damping: 0.48, decay, passes,
+    });
+  }
+  // Air in the sound hole, then the wooden top and back.
+  resonate(out, 102, 4, 1.1);
+  resonate(out, 204, 4, 0.9);
+  resonate(out, 390, 3, 0.5);
+  // The fingertip: a short brush on the string and a soft thump of the body.
+  const noise = noiseSource(pitch + 500);
+  let brush = 0;
+  for (let i = 0; i < RATE * 0.12; i++) {
+    const t = i / RATE;
+    brush += (noise() - brush) * 0.3;
+    out[i] += brush * 0.35 * Math.exp(-t * 180)
+      + Math.sin(2 * Math.PI * 102 * t) * 0.3 * Math.exp(-t * 32)
+      + Math.sin(2 * Math.PI * 204 * t) * 0.2 * Math.exp(-t * 45);
+  }
   return out;
 }
 
