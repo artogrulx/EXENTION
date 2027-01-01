@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EXENTION Musiqi redaktoru</title>
+  <link rel="icon" href="images-32.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="editor.css" />
+  <script type="module" src="editor.js"></script>
+</head>
+<body class="editor">
+  <header class="bar">
+    <input id="name" class="field song-name" aria-label="Mahnının adı" maxlength="80" />
+    <div class="group">
+      <button id="play" class="btn primary wide">Çal</button>
+      <button id="rewind" class="btn">Əvvələ</button>
+      <button id="record" class="btn" aria-pressed="false" title="Klaviatura ilə çaldığınızı yazır">Yaz</button>
+      <button id="loop" class="btn" aria-pressed="true">Təkrar</button>
+    </div>
+    <span id="position" class="num position" title="Xanə və vuruş"></span>
+    <label class="inline">Temp <input id="bpm" class="field num" type="number" min="40" max="240" /></label>
+    <label class="inline">Xanə <input id="bars" class="field num" type="number" min="1" max="64" /></label>
+    <span class="grow"></span>
+    <div class="group">
+      <button id="new" class="btn">Yeni</button>
+      <button id="open" class="btn">Aç</button>
+      <button id="save" class="btn">Saxla</button>
+      <input id="file" type="file" accept=".json,application/json" hidden />
+    </div>
+    <div class="group">
+      <button id="mp3" class="btn primary">MP3 yüklə</button>
+      <button id="wav" class="btn">WAV yüklə</button>
+      <button id="to-player" class="btn">Pleyerə əlavə et</button>
+    </div>
+  </header>
+
+  <section id="tracks" class="lanes" aria-label="Alətlər"></section>
+
+  <div class="bar tools">
+    <h1 id="current"></h1>
+    <div class="group">
+      <button id="pen" class="btn" aria-pressed="true">Qələm</button>
+      <button id="eraser" class="btn" aria-pressed="false">Pozan</button>
+    </div>
+    <div class="group">
+      <button id="undo" class="btn">Geri al</button>
+      <button id="redo" class="btn">Qaytar</button>
+      <button id="clear" class="btn">Aləti təmizlə</button>
+    </div>
+    <label class="inline" id="chord-box">Akkord
+      <select id="chord" class="btn">
+        <option value="0">Tək not</option>
+        <option value="0,4,7">Major</option>
+        <option value="0,3,7">Minor</option>
+        <option value="0,4,7,10">7-li</option>
+      </select>
+    </label>
+    <label class="inline" id="tuning-box">Köklənmə <select id="tuning" class="btn"></select></label>
+    <label class="inline">Güc <input id="strength" type="range" min="0.1" max="1" step="0.05" value="0.8" /></label>
+    <label class="inline">Böyütmə <input id="zoom" type="range" min="10" max="48" value="24" /></label>
+  </div>
+
+  <div id="roll" class="roll"><div id="space"><canvas id="canvas" tabindex="0" aria-label="Not redaktoru"></canvas></div></div>
+
+  <footer>
+    <p id="status" class="clip" role="status"></p>
+    <p class="small muted clip">Boş yerə klikləyin: not əlavə olunur, sağa çəkin: uzanır. Sağ klik: silir. Boşluq: çal/dayan.
+      Klaviatura: A S D F G H J K L ağ notlar, W E T Y U O qara notlar, Z / X oktava.</p>
+  </footer>
+</body>
+</html>

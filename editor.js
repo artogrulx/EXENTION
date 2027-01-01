@@ -1,0 +1,675 @@
+import { INSTRUMENTS, TUNINGS } from './instruments.js';
+import { Player, STEPS_PER_BAR, totalSteps, renderSong, encodeMp3, encodeWav } from './engine.js';
+import { IDS, emptySong, cleanSong, demoSong } from './song.js';
+import { addFile } from './library.js';
+
+const $ = (id) => document.getElementById(id);
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+
+/* ---------- Song, autosave, undo ---------- */
+
+let song;
+try {
+  song = cleanSong(JSON.parse(localStorage.getItem('song')));
+} catch {
+  song = demoSong();
+}
+let selected = 'qanun';
+let selection = new Set(); // Selected note objects of the current instrument.
+let undoStack = [];
+let redoStack = [];
+
+function saveSong() {
+  try {
+    localStorage.setItem('song', JSON.stringify(song));
+  } catch {
+    setStatus('Avtomatik yaddaş doludur. "Saxla" ilə faylı saxlayın.', true);
+  }
+}
+
+/** Call before changing the song, then changed() after. */
+function remember(snapshot = JSON.stringify(song)) {
+  undoStack.push(snapshot);
+  if (undoStack.length > 100) undoStack.shift();
+  redoStack = [];
+}
+function changed() {
+  saveSong();
+  refresh();
+}
+function travel(from, to) {
+  if (!from.length) return;
+  to.push(JSON.stringify(song));
+  loadSong(JSON.parse(from.pop()));
+}
+function loadSong(next) {
+  song = next;
+  selection = new Set();
+  player.applyLevels();
+  changed();
+}
+
+const player = new Player(() => song, () => refresh());
+const notes = () => song.tracks[selected].notes;
+
+function setStatus(text, isError = false) {
+  $('status').textContent = text;
+  $('status').classList.toggle('error', isError);
+}
+
+setStatus('"Çal" düyməsini basın və ya notları dəyişin.');
+
+/* ---------- Instrument lanes ---------- */
+
+const lanes = {};
+for (const id of IDS) {
+  const inst = INSTRUMENTS[id];
+  const el = document.createElement('div');
+  el.className = 'lane';
+  el.style.setProperty('--track', inst.color);
+  el.innerHTML = `
+    <div class="lane-head">
+      <button class="lane-name">${inst.name}</button>
+      <button class="btn" data-a="mute" title="Səsini bağla">Səssiz</button>
+      <button class="btn" data-a="solo" title="Yalnız bu alət">Solo</button>
+      <input type="range" min="0" max="1" step="0.01" aria-label="${inst.name} səsi" />
+    </div>
+    <canvas></canvas>`;
+  const lane = {
+    el, map: el.querySelector('canvas'), volume: el.querySelector('input'),
+    mute: el.querySelector('[data-a=mute]'), solo: el.querySelector('[data-a=solo]'),
+  };
+  lanes[id] = lane;
+  el.querySelector('.lane-name').addEventListener('click', () => select(id));
+  for (const key of ['mute', 'solo']) {
+    lane[key].addEventListener('click', () => {
+      song.tracks[id][key] = !song.tracks[id][key];
+      player.applyLevels();
+      changed();
+    });
+  }
+  lane.volume.addEventListener('input', () => {
+    song.tracks[id].volume = Number(lane.volume.value);
+    player.applyLevels();
+    saveSong();
+  });
+  lane.map.addEventListener('click', (e) => {
+    select(id);
+    const step = Math.floor((e.offsetX / lane.map.clientWidth) * totalSteps(song));
+    player.seek(step);
+    scrollToStep(step);
+    draw();
+  });
+  $('tracks').append(el);
+}
+
+function select(id) {
+  selected = id;
+  selection = new Set();
+  refresh();
+  const { rows, center } = INSTRUMENTS[id];
+  const row = rows.findIndex((r) => r.pitch === center);
+  roll.scrollTop = row < 0 ? 0 : row * ROW_H - roll.clientHeight / 2;
+  draw();
+}
+
+/* ---------- Drawing ---------- */
+
+const roll = $('roll');
+const canvas = $('canvas');
+const ROW_H = 20;
+const KEY_W = 92;
+const RULER_H = 24;
+let stepW = 24;
+const colors = {};
+
+function readColors() {
+  const css = getComputedStyle(document.documentElement);
+  for (const name of ['bg', 'surface', 'line', 'text', 'muted', 'accent']) {
+    colors[name] = css.getPropertyValue(`--${name}`).trim();
+  }
+}
+
+/** Sizes a canvas for the screen and returns a context that uses CSS pixels. */
+function prepare(el, width, height) {
+  const ratio = window.devicePixelRatio || 1;
+  const w = Math.round(width * ratio);
+  const h = Math.round(height * ratio);
+  if (el.width !== w || el.height !== h) {
+    el.width = w;
+    el.height = h;
+  }
+  const g = el.getContext('2d');
+  g.setTransform(ratio, 0, 0, ratio, 0, 0);
+  g.clearRect(0, 0, width, height);
+  return g;
+}
+
+function draw() {
+  const { rows, color } = INSTRUMENTS[selected];
+  const width = roll.clientWidth;
+  const height = roll.clientHeight;
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+  const g = prepare(canvas, width, height);
+  const left = roll.scrollLeft;
+  const top = roll.scrollTop;
+  const steps = totalSteps(song);
+  const x = (step) => KEY_W + step * stepW - left;
+  const y = (row) => RULER_H + row * ROW_H - top;
+  const end = Math.min(width, x(steps));
+  const lowered = selected === 'qanun' ? TUNINGS[song.tuning].lower : [];
+  g.font = '12px system-ui, sans-serif';
+  g.textBaseline = 'middle';
+
+  const firstRow = Math.floor(top / ROW_H);
+  const lastRow = Math.min(rows.length - 1, Math.floor((top + height) / ROW_H));
+  for (let r = firstRow; r <= lastRow; r++) {
+    g.fillStyle = rows[r].black ? colors.bg : colors.surface;
+    g.fillRect(KEY_W, y(r), end - KEY_W, ROW_H);
+    g.fillStyle = colors.line;
+    g.fillRect(KEY_W, y(r) + ROW_H - 1, end - KEY_W, rows[r].pitch % 12 === 0 && selected !== 'drum' ? 1.5 : 0.5);
+  }
+  for (let s = Math.max(0, Math.floor(left / stepW)); s <= steps && x(s) <= width; s++) {
+    if (s % 4 && stepW < 14) continue;
+    g.fillStyle = s % STEPS_PER_BAR === 0 ? colors.muted : colors.line;
+    g.fillRect(x(s), RULER_H, s % 4 === 0 ? 1 : 0.5, Math.min(height, y(rows.length)) - RULER_H);
+  }
+
+  const rowOf = new Map(rows.map((r, i) => [r.pitch, i]));
+  for (const n of notes()) {
+    if (n.s >= steps) continue;
+    const nx = x(n.s);
+    const ny = y(rowOf.get(n.p));
+    if (nx > width || nx + n.l * stepW < KEY_W || ny > height || ny < -ROW_H) continue;
+    g.globalAlpha = 0.45 + n.v * 0.55;
+    g.fillStyle = color;
+    g.beginPath();
+    g.roundRect(nx + 1, ny + 1, Math.max(4, n.l * stepW - 2), ROW_H - 3, 3);
+    g.fill();
+    g.globalAlpha = 1;
+    if (selection.has(n)) {
+      g.strokeStyle = colors.text;
+      g.lineWidth = 2;
+      g.stroke();
+    }
+  }
+
+  const headX = x(player.position());
+  if (headX >= KEY_W) {
+    g.fillStyle = colors.accent;
+    g.fillRect(headX - 1, 0, 2, height);
+  }
+
+  // Keys and ruler stay on top while scrolling.
+  for (let r = firstRow; r <= lastRow; r++) {
+    const held = [...heldKeys.values()].some((k) => k.pitch === rows[r].pitch);
+    g.fillStyle = held ? color : rows[r].black ? colors.text : colors.surface;
+    g.fillRect(0, y(r), KEY_W - 1, ROW_H - 0.5);
+    g.fillStyle = held ? '#fff' : rows[r].black ? colors.surface : colors.text;
+    const quarter = lowered.includes(rows[r].pitch % 12) ? ' −¼' : '';
+    g.fillText(rows[r].label + quarter, 8, y(r) + ROW_H / 2);
+  }
+  g.fillStyle = colors.bg;
+  g.fillRect(0, 0, width, RULER_H);
+  g.fillStyle = colors.muted;
+  for (let b = Math.max(0, Math.floor(left / stepW / STEPS_PER_BAR)); b < song.bars; b++) {
+    const bx = x(b * STEPS_PER_BAR);
+    if (bx > width) break;
+    if (bx >= KEY_W - 1) g.fillText(String(b + 1), bx + 5, RULER_H / 2);
+  }
+  if (headX >= KEY_W) {
+    g.fillStyle = colors.accent;
+    g.fillRect(headX - 4, RULER_H - 8, 8, 8);
+  }
+  for (const id of IDS) drawLane(id);
+
+  const at = Math.floor(player.position());
+  $('position').textContent = `${Math.floor(at / STEPS_PER_BAR) + 1}.${Math.floor((at % STEPS_PER_BAR) / 4) + 1}`;
+}
+
+function drawLane(id) {
+  const { map } = lanes[id];
+  const { rows, color } = INSTRUMENTS[id];
+  const width = map.clientWidth;
+  const height = map.clientHeight;
+  const g = prepare(map, width, height);
+  const unit = width / totalSteps(song);
+  g.fillStyle = colors.line;
+  for (let b = 0; b <= song.bars; b++) g.fillRect(b * STEPS_PER_BAR * unit, 0, 1, height);
+  const high = rows[0].pitch;
+  const range = Math.max(1, rows.length - 1);
+  g.fillStyle = color;
+  for (const n of song.tracks[id].notes) {
+    if (n.s < totalSteps(song)) {
+      g.fillRect(n.s * unit, 3 + ((high - n.p) / range) * (height - 9), Math.max(2, n.l * unit - 1), 3);
+    }
+  }
+  g.fillStyle = colors.accent;
+  g.fillRect(player.position() * unit, 0, 2, height);
+}
+
+function scrollToStep(step) {
+  const at = step * stepW;
+  const view = roll.clientWidth - KEY_W;
+  if (at < roll.scrollLeft || at > roll.scrollLeft + view - stepW) roll.scrollLeft = at;
+}
+
+function refresh() {
+  for (const id of IDS) {
+    const track = song.tracks[id];
+    lanes[id].el.classList.toggle('selected', id === selected);
+    lanes[id].mute.setAttribute('aria-pressed', track.mute);
+    lanes[id].solo.setAttribute('aria-pressed', track.solo);
+    lanes[id].volume.value = track.volume;
+  }
+  for (const key of ['name', 'bpm', 'bars', 'tuning']) {
+    if (document.activeElement !== $(key) || key === 'tuning') $(key).value = song[key];
+  }
+  $('current').textContent = INSTRUMENTS[selected].name;
+  $('chord-box').hidden = selected === 'drum';
+  $('tuning-box').hidden = selected !== 'qanun';
+  $('undo').disabled = !undoStack.length;
+  $('redo').disabled = !redoStack.length;
+  $('clear').disabled = !notes().length;
+  $('play').textContent = player.playing ? 'Dayan' : 'Çal';
+  $('pen').setAttribute('aria-pressed', !erasing);
+  $('eraser').setAttribute('aria-pressed', erasing);
+  $('record').setAttribute('aria-pressed', recording);
+  $('loop').setAttribute('aria-pressed', player.loop);
+  $('space').style.width = `${KEY_W + totalSteps(song) * stepW}px`;
+  $('space').style.height = `${RULER_H + INSTRUMENTS[selected].rows.length * ROW_H}px`;
+  draw();
+}
+
+function animate() {
+  if (!player.playing) return;
+  scrollToStep(player.position());
+  draw();
+  requestAnimationFrame(animate);
+}
+
+/* ---------- Mouse, pen and touch ---------- */
+
+let erasing = false;
+let drag = null;
+let lastLength = 2;
+
+function locate(e) {
+  const box = canvas.getBoundingClientRect();
+  const cx = e.clientX - box.left;
+  const cy = e.clientY - box.top;
+  const { rows } = INSTRUMENTS[selected];
+  const step = (cx - KEY_W + roll.scrollLeft) / stepW;
+  const row = Math.floor((cy - RULER_H + roll.scrollTop) / ROW_H);
+  return { cx, cy, step, row, pitch: rows[row]?.pitch };
+}
+const noteAt = ({ step, pitch }) =>
+  notes().findLast((n) => n.p === pitch && step >= n.s && step < n.s + n.l);
+
+const preview = (pitch) => player.touch(selected, pitch, Number($('strength').value), 0.35);
+
+function erase(note) {
+  song.tracks[selected].notes = notes().filter((n) => n !== note);
+  selection.delete(note);
+}
+
+canvas.addEventListener('pointerdown', async (e) => {
+  if (drag) return;
+  const at = locate(e);
+  if (at.pitch === undefined && at.cy >= RULER_H) return;
+  canvas.setPointerCapture(e.pointerId);
+
+  if (at.cy < RULER_H) {
+    if (at.cx >= KEY_W) player.seek(clamp(Math.floor(at.step), 0, totalSteps(song) - 1));
+    draw();
+    return;
+  }
+  if (at.cx < KEY_W) {
+    pressKey('pointer', at.pitch);
+    return;
+  }
+  const before = JSON.stringify(song);
+  const hit = noteAt(at);
+  if (erasing || e.button === 2) {
+    drag = { mode: 'erase', before };
+    if (hit) erase(hit);
+    draw();
+    return;
+  }
+  if (e.button !== 0) return;
+  if (hit) {
+    if (!selection.has(hit)) selection = new Set([hit]);
+    $('strength').value = hit.v;
+    const edge = (hit.s + hit.l - at.step) * stepW;
+    const resize = edge < Math.min(8, (hit.l * stepW) / 3);
+    drag = { mode: resize ? 'resize' : 'move', before, from: at, last: hit.p, hit, origin: [...selection].map((n) => ({ n, ...n })) };
+    preview(hit.p);
+  } else {
+    const start = Math.floor(at.step);
+    if (start >= totalSteps(song)) return;
+    const pitches = new Set(INSTRUMENTS[selected].rows.map((r) => r.pitch));
+    const shape = selected === 'drum' ? [0] : $('chord').value.split(',').map(Number);
+    const added = shape.map((i) => at.pitch + i).filter((p) => pitches.has(p)).map((p) => ({
+      s: start, l: selected === 'drum' ? 1 : Math.min(lastLength, totalSteps(song) - start), p, v: Number($('strength').value),
+    }));
+    // Placing a chord over an existing note replaces it instead of doubling it.
+    song.tracks[selected].notes = notes().filter((n) => !added.some((a) => a.p === n.p && a.s === n.s)).concat(added);
+    selection = new Set(added);
+    drag = { mode: 'draw', before, from: at };
+    added.forEach((n) => preview(n.p));
+  }
+  draw();
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  const at = locate(e);
+  if (!drag) {
+    const hit = at.cx >= KEY_W && at.cy >= RULER_H && noteAt(at);
+    const nearEdge = hit && (hit.s + hit.l - at.step) * stepW < Math.min(8, (hit.l * stepW) / 3);
+    canvas.style.cursor = at.cx < KEY_W || at.cy < RULER_H ? 'pointer'
+      : !hit ? 'crosshair' : erasing ? 'not-allowed' : nearEdge ? 'ew-resize' : 'move';
+    return;
+  }
+  const steps = totalSteps(song);
+  if (drag.mode === 'erase') {
+    const hit = at.cx >= KEY_W && noteAt(at);
+    if (hit) erase(hit);
+  } else if (drag.mode === 'draw') {
+    // Keep the default length until the pointer really moves.
+    if (selected === 'drum' || Math.abs(at.cx - drag.from.cx) < 5) return;
+    for (const n of selection) n.l = clamp(Math.ceil(at.step) - n.s, 1, steps - n.s);
+  } else if (drag.mode === 'resize') {
+    const by = Math.round(at.step - drag.from.step);
+    for (const o of drag.origin) o.n.l = clamp(o.l + by, 1, Math.max(1, steps - o.s));
+  } else {
+    const { rows } = INSTRUMENTS[selected];
+    const index = (p) => rows.findIndex((r) => r.pitch === p);
+    const min = (list) => Math.min(...list);
+    const max = (list) => Math.max(...list);
+    const starts = drag.origin.map((o) => o.s);
+    const lines = drag.origin.map((o) => index(o.p));
+    const dx = clamp(Math.round(at.step - drag.from.step), -min(starts), Math.max(0, steps - 1 - max(starts)));
+    const dy = clamp(at.row - drag.from.row, -min(lines), rows.length - 1 - max(lines));
+    drag.origin.forEach((o, i) => {
+      o.n.s = o.s + dx;
+      o.n.p = rows[lines[i] + dy].pitch;
+    });
+    if (drag.hit.p !== drag.last) {
+      drag.last = drag.hit.p;
+      preview(drag.hit.p);
+    }
+  }
+  draw();
+});
+
+function endDrag() {
+  releaseKey('pointer');
+  if (!drag) return;
+  const { before, mode } = drag;
+  drag = null;
+  if (mode !== 'erase' && selected !== 'drum') lastLength = [...selection][0]?.l ?? lastLength;
+  if (before === JSON.stringify(song)) return draw();
+  remember(before);
+  changed();
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+/* ---------- Playing and recording with the computer keyboard ---------- */
+
+const PIANO_KEYS = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ', 'KeyK', 'KeyO', 'KeyL'];
+const DRUM_KEYS = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL'];
+const heldKeys = new Map(); // key -> { pitch, release, step, instrument }
+let octave = 5;
+let recording = false;
+
+function pressKey(key, pitch) {
+  if (heldKeys.has(key) || !INSTRUMENTS[selected].rows.some((r) => r.pitch === pitch)) return;
+  const strength = Number($('strength').value);
+  const steps = totalSteps(song);
+  heldKeys.set(key, {
+    pitch, strength, instrument: selected,
+    step: recording && player.playing ? Math.round(player.position()) % steps : null,
+    release: player.touch(selected, pitch, strength),
+  });
+  draw();
+}
+
+function releaseKey(key) {
+  const held = heldKeys.get(key);
+  if (!held) return;
+  heldKeys.delete(key);
+  held.release.then((release) => release());
+  if (held.step !== null) {
+    const steps = totalSteps(song);
+    const length = Math.round(player.position()) - held.step;
+    const note = {
+      s: held.step, p: held.pitch, v: held.strength,
+      // A negative length means the song looped while the key was down.
+      l: held.instrument === 'drum' ? 1 : length < 0 ? Math.max(1, steps - held.step) : Math.max(1, length),
+    };
+    remember();
+    const track = song.tracks[held.instrument];
+    track.notes = track.notes.filter((n) => n.s !== note.s || n.p !== note.p).concat(note);
+    changed();
+  }
+  draw();
+}
+
+document.addEventListener('keydown', (e) => {
+  const typing = e.target.matches('input:not([type=range]), select');
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && !typing && (e.code === 'KeyZ' || e.code === 'KeyY')) {
+    e.preventDefault();
+    if (e.code === 'KeyY' || e.shiftKey) travel(redoStack, undoStack);
+    else travel(undoStack, redoStack);
+    return;
+  }
+  if (mod && !typing && e.code === 'KeyA') {
+    e.preventDefault();
+    selection = new Set(notes());
+    return draw();
+  }
+  if (typing || mod || e.altKey) return;
+  if (e.code === 'Space') {
+    if (e.target.matches('button')) return; // Let the focused button work normally.
+    e.preventDefault();
+    if (!e.repeat) togglePlay();
+  } else if ((e.code === 'Delete' || e.code === 'Backspace') && selection.size) {
+    e.preventDefault();
+    remember();
+    song.tracks[selected].notes = notes().filter((n) => !selection.has(n));
+    selection = new Set();
+    changed();
+  } else if (e.code.startsWith('Arrow') && e.target === canvas && selection.size) {
+    e.preventDefault();
+    nudge(e.code);
+  } else if (!e.repeat && (e.code === 'KeyZ' || e.code === 'KeyX')) {
+    octave = clamp(octave + (e.code === 'KeyX' ? 1 : -1), 2, 7);
+    setStatus(`Klaviatura oktavası: ${octave - 1}`);
+  } else if (!e.repeat) {
+    const index = (selected === 'drum' ? DRUM_KEYS : PIANO_KEYS).indexOf(e.code);
+    if (index >= 0) pressKey(e.code, selected === 'drum' ? index : octave * 12 + index);
+  }
+});
+document.addEventListener('keyup', (e) => releaseKey(e.code));
+window.addEventListener('blur', () => [...heldKeys.keys()].forEach(releaseKey));
+
+function nudge(code) {
+  const { rows } = INSTRUMENTS[selected];
+  const dx = { ArrowLeft: -1, ArrowRight: 1 }[code] ?? 0;
+  const dp = { ArrowUp: 1, ArrowDown: -1 }[code] ?? 0;
+  const fits = [...selection].every((n) =>
+    n.s + dx >= 0 && n.s + dx < totalSteps(song) && rows.some((r) => r.pitch === n.p + dp));
+  if (!fits) return;
+  remember();
+  for (const n of selection) {
+    n.s += dx;
+    n.p += dp;
+  }
+  if (dp) preview([...selection][0].p);
+  changed();
+}
+
+/* ---------- Toolbar ---------- */
+
+async function togglePlay() {
+  if (player.playing) {
+    player.start = Math.floor(player.position()) % totalSteps(song);
+    recording = false;
+    player.stop();
+  } else {
+    await player.play();
+    animate();
+  }
+  refresh();
+}
+
+$('play').addEventListener('click', togglePlay);
+$('rewind').addEventListener('click', () => {
+  player.seek(0);
+  roll.scrollLeft = 0;
+  draw();
+});
+$('record').addEventListener('click', async () => {
+  recording = !recording;
+  $('record').blur(); // So the keyboard plays notes right away.
+  if (recording) setStatus('Yazılır: klaviatura ilə çalın.');
+  else setStatus('');
+  if (recording && !player.playing) await togglePlay();
+  refresh();
+});
+$('loop').addEventListener('click', () => {
+  player.loop = !player.loop;
+  refresh();
+});
+for (const [id, value] of [['pen', false], ['eraser', true]]) {
+  $(id).addEventListener('click', () => {
+    erasing = value;
+    refresh();
+  });
+}
+$('undo').addEventListener('click', () => travel(undoStack, redoStack));
+$('redo').addEventListener('click', () => travel(redoStack, undoStack));
+$('clear').addEventListener('click', () => {
+  remember();
+  song.tracks[selected].notes = [];
+  selection = new Set();
+  changed();
+});
+
+$('name').addEventListener('input', () => {
+  song.name = $('name').value;
+  saveSong();
+});
+for (const id of ['bpm', 'bars']) {
+  $(id).addEventListener('change', () => {
+    const input = $(id);
+    const value = Math.round(clamp(Number(input.value) || song[id], Number(input.min), Number(input.max)));
+    input.value = value;
+    if (value === song[id]) return;
+    remember();
+    song[id] = value;
+    if (player.start >= totalSteps(song)) player.start = 0;
+    changed();
+  });
+}
+for (const [id, { name }] of Object.entries(TUNINGS)) $('tuning').append(new Option(name, id));
+$('tuning').addEventListener('change', () => {
+  remember();
+  song.tuning = $('tuning').value;
+  changed();
+});
+$('strength').addEventListener('change', () => {
+  if (!selection.size) return;
+  remember();
+  for (const n of selection) n.v = Number($('strength').value);
+  changed();
+});
+$('zoom').addEventListener('input', () => {
+  const at = roll.scrollLeft / stepW;
+  stepW = Number($('zoom').value);
+  refresh();
+  roll.scrollLeft = at * stepW;
+});
+
+/* ---------- Files ---------- */
+
+const fileName = (ext) => `${song.name.trim().replace(/[\\/:*?"<>|]/g, '-') || 'mahnı'}.${ext}`;
+function download(blob, name) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+$('new').addEventListener('click', () => {
+  remember();
+  player.seek(0);
+  loadSong(emptySong());
+  setStatus('Yeni mahnı. Əvvəlkinə qayıtmaq üçün "Geri al" düyməsini basın.');
+});
+$('save').addEventListener('click', () => {
+  download(new Blob([JSON.stringify(song)], { type: 'application/json' }), fileName('json'));
+  setStatus('Mahnı faylı saxlanıldı. "Aç" ilə yenidən aça bilərsiniz.');
+});
+$('open').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async () => {
+  const [file] = $('file').files;
+  $('file').value = '';
+  if (!file) return;
+  try {
+    const next = cleanSong(JSON.parse(await file.text()));
+    remember();
+    player.seek(0);
+    loadSong(next);
+    setStatus(`Açıldı: ${next.name}`);
+  } catch {
+    setStatus('Bu fayl açılmadı. Redaktorda saxlanılmış .json faylını seçin.', true);
+  }
+});
+
+const exportButtons = ['mp3', 'wav', 'to-player'].map($);
+async function exportSong(make, done) {
+  if (!IDS.some((id) => song.tracks[id].notes.some((n) => n.s < totalSteps(song)))) {
+    setStatus('Mahnı boşdur. Əvvəlcə not əlavə edin.', true);
+    return;
+  }
+  exportButtons.forEach((b) => { b.disabled = true; });
+  setStatus('Hazırlanır…');
+  try {
+    await done(await make(await renderSong(song)));
+  } catch (err) {
+    console.warn(err);
+    setStatus('Fayl hazırlanmadı. Yenidən cəhd edin.', true);
+  }
+  exportButtons.forEach((b) => { b.disabled = false; });
+}
+const toMp3 = (buffer) => encodeMp3(buffer, (p) => setStatus(`MP3 hazırlanır: ${Math.round(p * 100)}%`));
+
+$('mp3').addEventListener('click', () => exportSong(toMp3, (blob) => {
+  download(blob, fileName('mp3'));
+  setStatus('MP3 yükləndi.');
+}));
+$('wav').addEventListener('click', () => exportSong(encodeWav, (blob) => {
+  download(blob, fileName('wav'));
+  setStatus('WAV yükləndi.');
+}));
+$('to-player').addEventListener('click', () => exportSong(toMp3, async (blob) => {
+  await addFile(new File([blob], fileName('mp3'), { type: 'audio/mpeg' }));
+  setStatus('Mahnı pleyerə əlavə olundu.');
+}));
+
+/* ---------- Start ---------- */
+
+readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  readColors();
+  draw();
+});
+roll.addEventListener('scroll', draw);
+new ResizeObserver(draw).observe(roll);
+select('qanun');

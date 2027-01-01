@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "EXENTION Music",
+  "name": "EXENTION Music Studio",
   "short_name": "EXENTION",
-  "description": "Control music in any tab, boost and equalize tab sound, and play your own MP3s and radio streams.",
-  "version": "1.1.0",
+  "description": "Music editor with qanun, guitar, drums and piano. Export MP3, play your music and control tab sound.",
+  "version": "2.0.0",
   "minimum_chrome_version": "116",
   "action": {
-    "default_title": "EXENTION Music",
+    "default_title": "EXENTION Music Studio",
     "default_popup": "index.html",
     "default_icon": {
       "16": "images-16.png",

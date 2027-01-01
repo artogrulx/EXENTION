@@ -54,6 +54,7 @@ svg { width: 20px; height: 20px; fill: currentColor; display: block; }
 .popup { width: 360px; }
 .popup header { display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px; }
 .popup h1 { font-size: 15px; }
+.open-editor { display: block; width: calc(100% - 24px); margin: 4px 12px 8px; padding: 10px; }
 .tabs { display: flex; padding: 0 12px; border-bottom: 1px solid var(--line); }
 .tabs button { flex: 1; border: 0; border-bottom: 2px solid transparent; background: none; padding: 8px 0; color: var(--muted); }
 .tabs button[aria-selected=true] { color: var(--text); border-color: var(--accent); font-weight: 600; }

@@ -1,6 +1,21 @@
-# EXENTION Music
+# EXENTION Music Studio
 
-A Chrome extension (Manifest V3) for everything you listen to in the browser.
+A Chrome extension (Manifest V3) for making music in the browser, with four instruments: **qanun,
+guitar, drums and piano**.
+
+## Music editor
+
+Click the extension icon, then **Musiqi redaktorunu aç**.
+
+- Draw, move, stretch and erase notes for each instrument, with undo and redo.
+- Play the instruments with the computer keyboard and record what you play.
+- Quarter-tone tunings (Rast, Bayatı) for the qanun, and one-click chords.
+- Volume, mute and solo for each instrument.
+- Export to MP3 or WAV, add the song to the player, or save it as a file to edit later.
+
+All four instruments are synthesized in `instruments.js`; no recordings are used.
+
+## Also included
 
 - **Tabs:** play, pause, skip, mute and set the volume of music or video in any tab.
 - **Sound:** boost a tab up to 600% and shape it with a 5-band equalizer.
@@ -41,12 +56,17 @@ an `.m3u` / `.pls` playlist.
 
 | File | Purpose |
 | --- | --- |
+| `editor.html`, `editor.css`, `editor.js` | Music editor |
+| `instruments.js` | Sounds of the four instruments |
+| `engine.js` | Mixer, playback, MP3 and WAV export |
+| `song.js` | Song format and the demo song |
 | `index.html`, `popup.js` | Popup |
 | `options.html`, `options.js` | Library page |
 | `offscreen.html`, `offscreen.js` | Hidden page that plays and processes all audio |
 | `tab-media.js` | Finds and controls media in web pages |
 | `library.js` | Stored tracks |
 | `messaging.js`, `background.js` | Messages to the audio page, keyboard shortcuts |
+| `vendor/lamejs.js` | MP3 encoder ([lamejs](https://www.npmjs.com/package/@breezystack/lamejs), LGPL-3.0) |
 | `music/` | Three included tracks, generated for this project |
 
 ## License

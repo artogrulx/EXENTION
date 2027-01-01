@@ -49,6 +49,19 @@ for (const id of ['open-library', 'add-music']) {
   $(id).addEventListener('click', () => chrome.runtime.openOptionsPage());
 }
 
+$('open-editor').addEventListener('click', async () => {
+  // Reuse an open editor, so two copies never overwrite each other's autosave.
+  const url = chrome.runtime.getURL('editor.html');
+  const [open] = await chrome.tabs.query({ url });
+  if (open) {
+    await chrome.tabs.update(open.id, { active: true });
+    await chrome.windows.update(open.windowId, { focused: true });
+  } else {
+    await chrome.tabs.create({ url });
+  }
+  window.close();
+});
+
 /* ---------- Tabs ---------- */
 
 const rows = new Map(); // tabId -> { el, item, update }
