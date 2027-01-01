@@ -1,9 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "Sample Extension",
-  "description": "A simple browser extension popup using images.png as its icon.",
-  "version": "1.0.0",
+  "name": "EXENTION Music",
+  "short_name": "EXENTION",
+  "description": "Control music in any tab, boost and equalize tab sound, and play your own MP3s and radio streams.",
+  "version": "1.1.0",
+  "minimum_chrome_version": "116",
   "action": {
+    "default_title": "EXENTION Music",
     "default_popup": "index.html",
     "default_icon": {
       "16": "images-16.png",
@@ -17,5 +20,23 @@
     "32": "images-32.png",
     "48": "images-48.png",
     "128": "images-128.png"
+  },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "permissions": ["activeTab", "offscreen", "scripting", "tabCapture", "tabs", "unlimitedStorage"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "commands": {
+    "player-toggle": {
+      "suggested_key": { "default": "Alt+Shift+P" },
+      "description": "Play or pause the built-in player"
+    },
+    "player-next": {
+      "suggested_key": { "default": "Alt+Shift+N" },
+      "description": "Next track in the built-in player"
+    },
+    "player-prev": {
+      "suggested_key": { "default": "Alt+Shift+B" },
+      "description": "Previous track in the built-in player"
+    }
   }
 }

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EXENTION Music library</title>
+  <link rel="icon" href="images-32.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="module" src="options.js"></script>
+</head>
+<body>
+  <main class="page">
+    <h1>Your library</h1>
+    <p class="muted">Music you add is stored only in this browser.</p>
+
+    <h2>Add MP3s</h2>
+    <div id="drop" class="drop">
+      <button id="choose" class="btn primary">Choose files</button>
+      <input id="files" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" multiple hidden />
+      <p class="muted">or drop audio files here</p>
+    </div>
+
+    <h2>Add a radio stream</h2>
+    <form id="stream-form" class="fields">
+      <label>Name<input id="stream-name" required maxlength="80" /></label>
+      <label>Direct stream link<input id="stream-url" type="url" required placeholder="https://" /></label>
+      <button class="btn">Add stream</button>
+    </form>
+    <p id="status" class="status" role="status"></p>
+
+    <h2>Tracks</h2>
+    <ul id="library" class="library"></ul>
+
+    <h2>Keyboard shortcuts</h2>
+    <p class="muted" style="margin-bottom:8px">Alt+Shift+P plays or pauses, Alt+Shift+N is next, Alt+Shift+B is previous.</p>
+    <button id="shortcuts" class="btn">Change shortcuts</button>
+  </main>
+</body>
+</html>
