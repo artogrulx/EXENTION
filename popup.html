@@ -8,14 +8,36 @@
   <script type="module" src="popup.js"></script>
 </head>
 <body class="popup">
-  <header>
-    <h1 id="name" class="clip grow"></h1>
-    <span id="bar" class="num muted"></span>
-  </header>
-  <div id="beats" class="beats"></div>
-  <div class="actions">
-    <button id="play" class="btn primary">Çal</button>
-    <button id="studio" class="btn grow">Tam studiyanı aç</button>
-  </div>
+  <main>
+    <header>
+      <h1 id="name" class="clip grow"></h1>
+      <button id="prev-bar" class="btn icon" aria-label="Əvvəlki xanə"><svg><use href="icons.svg#left"/></svg></button>
+      <span id="bar" class="num"></span>
+      <button id="next-bar" class="btn icon" aria-label="Növbəti xanə"><svg><use href="icons.svg#right"/></svg></button>
+    </header>
+
+    <div id="beats" class="beats"></div>
+
+    <section class="picker" id="picker">
+      <div class="picker-head">
+        <strong id="picker-name"></strong>
+        <span id="sound-name" class="muted grow"></span>
+        <div id="octaves" class="row">
+          <button id="lower" class="btn icon small-btn" aria-label="Oktava aşağı"><svg><use href="icons.svg#left"/></svg></button>
+          <span class="muted small">Oktava</span>
+          <button id="higher" class="btn icon small-btn" aria-label="Oktava yuxarı"><svg><use href="icons.svg#right"/></svg></button>
+        </div>
+      </div>
+      <div id="sounds"></div>
+    </section>
+
+    <footer>
+      <button id="play" class="play" aria-label="Çal"><svg><use href="icons.svg#play"/></svg></button>
+      <button id="loop-bar" class="btn" aria-pressed="false" title="Yalnız bu xanəni təkrarla"><svg><use href="icons.svg#loop"/></svg>Bu xanə</button>
+      <button id="undo" class="btn icon" aria-label="Geri al" title="Geri al"><svg><use href="icons.svg#undo"/></svg></button>
+      <span class="grow"></span>
+      <button id="studio" class="btn primary">Tam studiya</button>
+    </footer>
+  </main>
 </body>
 </html>

@@ -1,7 +1,7 @@
 // The four instruments. Every sound is calculated here, so no samples are needed.
 export const RATE = 44100;
 
-const NAMES = ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'Si♭', 'Si'];
+export const NAMES = ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'Si♭', 'Si'];
 const BLACK = new Set([1, 3, 6, 8, 10]);
 const pitchRows = (low, high) =>
   Array.from({ length: high - low + 1 }, (_, i) => {
@@ -16,13 +16,13 @@ const pitchRows = (low, high) =>
 const DRUMS = ['Kik', 'Snare', 'Çırtma', 'Hi-hat bağlı', 'Hi-hat açıq', 'Tom alçaq', 'Tom yüksək', 'Ride', 'Crash'];
 
 export const INSTRUMENTS = {
-  qanun: { name: 'Qanun', color: '#b7791f', rows: pitchRows(45, 88), center: 69, gain: 0.5, pan: -0.25, release: 0.5, room: 0.28 },
-  guitar: { name: 'Gitara', color: '#2f8a5b', rows: pitchRows(40, 84), center: 60, gain: 0.55, pan: 0.25, release: 0.12, room: 0.16, strum: 0.014 },
+  qanun: { name: 'Qanun', color: '#f0b03c', rows: pitchRows(45, 88), center: 69, gain: 0.5, pan: -0.25, release: 0.5, room: 0.28 },
+  guitar: { name: 'Gitara', color: '#8fc98b', rows: pitchRows(40, 84), center: 60, gain: 0.55, pan: 0.25, release: 0.12, room: 0.16, strum: 0.014 },
   drum: {
-    name: 'Baraban', color: '#b83280', gain: 0.75, pan: 0, release: null, room: 0.08,
+    name: 'Baraban', color: '#ec6a52', gain: 0.75, pan: 0, release: null, room: 0.08,
     rows: DRUMS.map((label, pitch) => ({ pitch, label, black: false })).reverse(),
   },
-  piano: { name: 'Piano', color: '#2f6fb5', rows: pitchRows(28, 96), center: 64, gain: 0.5, pan: 0, release: 0.18, room: 0.2 },
+  piano: { name: 'Piano', color: '#79a8f2', rows: pitchRows(28, 96), center: 64, gain: 0.5, pan: 0, release: 0.18, room: 0.2 },
 };
 
 // Qanun tunings: pitch classes played a quarter tone lower, like lowering a mandal.

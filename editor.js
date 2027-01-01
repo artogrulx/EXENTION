@@ -63,7 +63,7 @@ for (const id of IDS) {
   el.style.setProperty('--track', inst.color);
   el.innerHTML = `
     <div class="lane-head">
-      <button class="lane-name">${inst.name}</button>
+      <button class="lane-name"><svg><use href="icons.svg#${id}"/></svg><span>${inst.name}</span></button>
       <button class="btn" data-a="mute" title="Səsini bağla">Səssiz</button>
       <button class="btn" data-a="solo" title="Yalnız bu alət">Solo</button>
       <input type="range" min="0" max="1" step="0.01" aria-label="${inst.name} səsi" />
@@ -111,6 +111,7 @@ function select(id) {
 
 const roll = $('roll');
 const canvas = $('canvas');
+const INK = '#171826'; // Text on top of an instrument colour.
 const ROW_H = 20;
 const KEY_W = 92;
 const RULER_H = 24;
@@ -119,7 +120,7 @@ const colors = {};
 
 function readColors() {
   const css = getComputedStyle(document.documentElement);
-  for (const name of ['bg', 'surface', 'line', 'text', 'muted', 'accent']) {
+  for (const name of ['bg', 'surface', 'raised', 'line', 'text', 'muted', 'accent']) {
     colors[name] = css.getPropertyValue(`--${name}`).trim();
   }
 }
@@ -153,7 +154,7 @@ function draw() {
   const y = (row) => RULER_H + row * ROW_H - top;
   const end = Math.min(width, x(steps));
   const lowered = selected === 'qanun' ? TUNINGS[song.tuning].lower : [];
-  g.font = '12px system-ui, sans-serif';
+  g.font = '500 11px Geologica, system-ui, sans-serif';
   g.textBaseline = 'middle';
 
   const firstRow = Math.floor(top / ROW_H);
@@ -161,6 +162,10 @@ function draw() {
   for (let r = firstRow; r <= lastRow; r++) {
     g.fillStyle = rows[r].black ? colors.bg : colors.surface;
     g.fillRect(KEY_W, y(r), end - KEY_W, ROW_H);
+    if (hover?.row === r) {
+      g.fillStyle = colors.raised;
+      g.fillRect(KEY_W, y(r), end - KEY_W, ROW_H);
+    }
     g.fillStyle = colors.line;
     g.fillRect(KEY_W, y(r) + ROW_H - 1, end - KEY_W, rows[r].pitch % 12 === 0 && selected !== 'drum' ? 1.5 : 0.5);
   }
@@ -170,18 +175,36 @@ function draw() {
     g.fillRect(x(s), RULER_H, s % 4 === 0 ? 1 : 0.5, Math.min(height, y(rows.length)) - RULER_H);
   }
 
+  const head = player.position();
   const rowOf = new Map(rows.map((r, i) => [r.pitch, i]));
+  const sounding = new Set();
+  if (hover && !drag && !erasing && !hover.onNote && hover.step < steps) {
+    // Shows where a click would put the next note.
+    g.globalAlpha = 0.3;
+    g.fillStyle = color;
+    g.beginPath();
+    const ghost = selected === 'drum' ? 1 : lastLength;
+    g.roundRect(x(hover.step) + 1, y(hover.row) + 1, ghost * stepW - 2, ROW_H - 3, 4);
+    g.fill();
+    g.globalAlpha = 1;
+  }
   for (const n of notes()) {
     if (n.s >= steps) continue;
     const nx = x(n.s);
     const ny = y(rowOf.get(n.p));
+    const live = player.playing && head >= n.s && head < n.s + n.l;
+    if (live) sounding.add(n.p);
     if (nx > width || nx + n.l * stepW < KEY_W || ny > height || ny < -ROW_H) continue;
     g.globalAlpha = 0.45 + n.v * 0.55;
-    g.fillStyle = color;
+    g.fillStyle = live ? colors.text : color;
     g.beginPath();
-    g.roundRect(nx + 1, ny + 1, Math.max(4, n.l * stepW - 2), ROW_H - 3, 3);
+    g.roundRect(nx + 1, ny + 1, Math.max(4, n.l * stepW - 2), ROW_H - 3, 4);
     g.fill();
     g.globalAlpha = 1;
+    if (selected !== 'drum' && n.l * stepW > 44) {
+      g.fillStyle = INK;
+      g.fillText(rows[rowOf.get(n.p)].label, nx + 7, ny + ROW_H / 2);
+    }
     if (selection.has(n)) {
       g.strokeStyle = colors.text;
       g.lineWidth = 2;
@@ -189,7 +212,7 @@ function draw() {
     }
   }
 
-  const headX = x(player.position());
+  const headX = x(head);
   if (headX >= KEY_W) {
     g.fillStyle = colors.accent;
     g.fillRect(headX - 1, 0, 2, height);
@@ -197,10 +220,17 @@ function draw() {
 
   // Keys and ruler stay on top while scrolling.
   for (let r = firstRow; r <= lastRow; r++) {
-    const held = [...heldKeys.values()].some((k) => k.pitch === rows[r].pitch);
-    g.fillStyle = held ? color : rows[r].black ? colors.text : colors.surface;
-    g.fillRect(0, y(r), KEY_W - 1, ROW_H - 0.5);
-    g.fillStyle = held ? '#fff' : rows[r].black ? colors.surface : colors.text;
+    const { pitch, black } = rows[r];
+    const held = sounding.has(pitch) || [...heldKeys.values()].some((k) => k.pitch === pitch);
+    const isDrum = selected === 'drum';
+    g.fillStyle = held && !black ? color : isDrum ? colors.raised : colors.text;
+    g.fillRect(0, y(r), KEY_W - 1, ROW_H - 1);
+    if (black) {
+      // Short black key with the white key showing at its tip, as on a real keyboard.
+      g.fillStyle = held ? color : INK;
+      g.fillRect(0, y(r) - 0.5, KEY_W - 26, ROW_H);
+    }
+    g.fillStyle = held ? INK : black || isDrum ? colors.text : INK;
     const quarter = lowered.includes(rows[r].pitch % 12) ? ' −¼' : '';
     g.fillText(rows[r].label + quarter, 8, y(r) + ROW_H / 2);
   }
@@ -236,7 +266,7 @@ function drawLane(id) {
   g.fillStyle = color;
   for (const n of song.tracks[id].notes) {
     if (n.s < totalSteps(song)) {
-      g.fillRect(n.s * unit, 3 + ((high - n.p) / range) * (height - 9), Math.max(2, n.l * unit - 1), 3);
+      g.fillRect(n.s * unit, 7 + ((high - n.p) / range) * (height - 18), Math.max(2, n.l * unit - 1), 4);
     }
   }
   g.fillStyle = colors.accent;
@@ -250,9 +280,11 @@ function scrollToStep(step) {
 }
 
 function refresh() {
+  const anySolo = IDS.some((id) => song.tracks[id].solo);
   for (const id of IDS) {
     const track = song.tracks[id];
     lanes[id].el.classList.toggle('selected', id === selected);
+    lanes[id].el.classList.toggle('silent', anySolo ? !track.solo : track.mute);
     lanes[id].mute.setAttribute('aria-pressed', track.mute);
     lanes[id].solo.setAttribute('aria-pressed', track.solo);
     lanes[id].volume.value = track.volume;
@@ -266,7 +298,9 @@ function refresh() {
   $('undo').disabled = !undoStack.length;
   $('redo').disabled = !redoStack.length;
   $('clear').disabled = !notes().length;
-  $('play').textContent = player.playing ? 'Dayan' : 'Çal';
+  $('play').querySelector('span').textContent = player.playing ? 'Dayan' : 'Çal';
+  $('play').querySelector('use').setAttribute('href', `icons.svg#${player.playing ? 'stop' : 'play'}`);
+  $('current').style.color = INSTRUMENTS[selected].color;
   $('pen').setAttribute('aria-pressed', !erasing);
   $('eraser').setAttribute('aria-pressed', erasing);
   $('record').setAttribute('aria-pressed', recording);
@@ -287,6 +321,7 @@ function animate() {
 
 let erasing = false;
 let drag = null;
+let hover = null; // Cell under the pointer: { row, step, onNote }.
 let lastLength = 2;
 
 function locate(e) {
@@ -363,6 +398,12 @@ canvas.addEventListener('pointermove', (e) => {
     const nearEdge = hit && (hit.s + hit.l - at.step) * stepW < Math.min(8, (hit.l * stepW) / 3);
     canvas.style.cursor = at.cx < KEY_W || at.cy < RULER_H ? 'pointer'
       : !hit ? 'crosshair' : erasing ? 'not-allowed' : nearEdge ? 'ew-resize' : 'move';
+    const inGrid = at.cx >= KEY_W && at.cy >= RULER_H && at.pitch !== undefined;
+    const next = inGrid ? { row: at.row, step: Math.floor(at.step), onNote: Boolean(hit) } : null;
+    if (JSON.stringify(next) !== JSON.stringify(hover)) {
+      hover = next;
+      draw();
+    }
     return;
   }
   const steps = totalSteps(song);
@@ -403,12 +444,17 @@ function endDrag() {
   const { before, mode } = drag;
   drag = null;
   if (mode !== 'erase' && selected !== 'drum') lastLength = [...selection][0]?.l ?? lastLength;
+  hover = null;
   if (before === JSON.stringify(song)) return draw();
   remember(before);
   changed();
 }
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('pointerleave', () => {
+  hover = null;
+  draw();
+});
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* ---------- Playing and recording with the computer keyboard ---------- */
@@ -656,9 +702,15 @@ $('wav').addEventListener('click', () => exportSong(encodeWav, (blob) => {
 /* ---------- Start ---------- */
 
 readColors();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-  readColors();
-  draw();
+document.fonts.load('500 11px Geologica').then(draw); // Canvas text does not wait for the font.
+// Beats edited in the popup show up here right away.
+window.addEventListener('storage', (e) => {
+  if (e.key !== 'song' || !e.newValue || drag) return;
+  remember();
+  song = loadSaved();
+  selection = new Set();
+  player.applyLevels();
+  refresh();
 });
 roll.addEventListener('scroll', draw);
 new ResizeObserver(draw).observe(roll);

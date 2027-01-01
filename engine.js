@@ -89,8 +89,13 @@ export class Player {
     this.playing = false;
     this.loop = true;
     this.start = 0; // Step where playback begins.
+    this.range = null; // Optional [from, to) steps to stay within.
     this.voices = new Set();
     this.marks = []; // Scheduled { step, time } pairs, used to draw the playhead.
+  }
+
+  bounds() {
+    return this.range ?? [0, totalSteps(this.getSong())];
   }
 
   async ready() {
@@ -122,7 +127,8 @@ export class Player {
     for (const [id, track] of Object.entries(song.tracks)) {
       for (const n of track.notes) noteBuffer(id, n.p, song.tuning);
     }
-    this.step = this.start >= totalSteps(song) ? 0 : this.start;
+    const [from, to] = this.bounds();
+    this.step = this.start >= from && this.start < to ? this.start : from;
     this.nextTime = this.ctx.currentTime + 0.08;
     this.marks = [];
     this.timer = setInterval(() => this.schedule(), 25);
@@ -131,17 +137,18 @@ export class Player {
 
   schedule() {
     const song = this.getSong();
+    const [from, to] = this.bounds();
     while (this.nextTime < this.ctx.currentTime + 0.15) {
-      if (this.step >= totalSteps(song)) {
+      if (this.step >= to) {
         if (!this.loop) {
           if (this.ctx.currentTime >= this.nextTime) {
             this.stop({ ring: true });
-            this.start = 0;
+            this.start = from;
             this.onEnd();
           }
           return;
         }
-        this.step = 0;
+        this.step = from;
       }
       playStep(this.ctx, this.mixer, song, this.step, this.nextTime, (v) => this.track(v));
       this.marks.push({ step: this.step, time: this.nextTime });

@@ -1,78 +1,272 @@
-// Small beat view of the current song, and the way into the full studio.
-import { INSTRUMENTS } from './instruments.js';
-import { Player, STEPS_PER_BAR } from './engine.js';
+// Beat maker: a one-bar view of the song that can be edited right in the popup.
+import { INSTRUMENTS, NAMES } from './instruments.js';
+import { Player, STEPS_PER_BAR, totalSteps } from './engine.js';
 import { IDS, loadSaved } from './song.js';
 
 const $ = (id) => document.getElementById(id);
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+const setIcon = (el, icon) => el.querySelector('use').setAttribute('href', `icons.svg#${icon}`);
+
 let song = loadSaved();
-let shown = ''; // What the grid currently shows, to avoid needless redraws.
+let bar = 0;
+let selected = 'drum';
+let painting = null; // { id, erase, before } while the pointer is down on the grid.
+const undoStack = [];
 const player = new Player(() => song, () => render());
+
+// The sound each instrument places when a beat is pressed.
+const sound = Object.fromEntries(IDS.map((id) => [id, { pitch: { drum: 0, piano: 60, guitar: 57, qanun: 74 }[id] }]));
+
+const strengthOf = (id) => (id === 'drum' ? 0.85 : 0.8);
+const hear = (id, pitch) => player.touch(id, pitch, strengthOf(id), 0.35);
+
+/* ---------- Editing ---------- */
+
+function save() {
+  localStorage.setItem('song', JSON.stringify(song)); // An open studio picks this up by itself.
+  render();
+}
+
+function setBeat(id, step, erase) {
+  const track = song.tracks[id];
+  const { pitch } = sound[id];
+  if (erase) {
+    track.notes = track.notes.filter((n) => n.s !== step);
+  } else if (!track.notes.some((n) => n.s === step && n.p === pitch)) {
+    const length = id === 'drum' ? 1 : Math.min(2, totalSteps(song) - step);
+    track.notes.push({ s: step, l: length, p: pitch, v: strengthOf(id) });
+    if (!player.playing) hear(id, pitch);
+  }
+}
+
+const hasBeat = (id, step) => song.tracks[id].notes.some((n) => n.s === step);
+
+function startPaint(id, step) {
+  select(id);
+  painting = { id, erase: hasBeat(id, step), before: JSON.stringify(song) };
+  setBeat(id, step, painting.erase);
+  render();
+}
+function endPaint() {
+  if (!painting) return;
+  const { before } = painting;
+  painting = null;
+  if (before === JSON.stringify(song)) return;
+  undoStack.push(before);
+  save();
+}
+window.addEventListener('pointerup', endPaint);
+window.addEventListener('pointercancel', endPaint);
+
+/* ---------- Beat grid ---------- */
 
 const rows = IDS.map((id) => {
   const inst = INSTRUMENTS[id];
   const el = document.createElement('div');
   el.className = 'beat-row';
   el.style.setProperty('--track', inst.color);
-  const pad = document.createElement('button');
-  pad.className = 'pad';
-  pad.textContent = inst.name;
-  pad.title = `${inst.name} səsini dinlə`;
-  pad.addEventListener('click', () => player.touch(id, inst.center ?? 0, 0.8, 0.6));
-  const grid = document.createElement('div');
-  grid.className = 'cells';
-  const cells = Array.from({ length: STEPS_PER_BAR }, () => {
-    const cell = document.createElement('div');
+  el.innerHTML = `
+    <button class="pad"><svg><use href="icons.svg#${id}"/></svg><span>${inst.name}</span></button>
+    <div class="cells" role="group" aria-label="${inst.name} beat-ləri"></div>`;
+  const pad = el.querySelector('.pad');
+  const grid = el.querySelector('.cells');
+  pad.addEventListener('click', () => {
+    select(id);
+    hear(id, sound[id].pitch);
+  });
+  const cells = Array.from({ length: STEPS_PER_BAR }, (_, i) => {
+    const cell = document.createElement('button');
     cell.className = 'cell';
+    cell.tabIndex = i ? -1 : 0; // One Tab stop per row, arrows move inside it.
+    cell.addEventListener('click', (e) => {
+      if (e.detail !== 0) return; // Mouse and touch are handled by the pointer events.
+      startPaint(id, bar * STEPS_PER_BAR + i);
+      endPaint();
+    });
     return cell;
   });
   grid.append(...cells);
-  el.append(pad, grid);
+
+  const indexAt = (e) => {
+    const box = grid.getBoundingClientRect();
+    return clamp(Math.floor(((e.clientX - box.left) / box.width) * STEPS_PER_BAR), 0, STEPS_PER_BAR - 1);
+  };
+  grid.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    grid.setPointerCapture(e.pointerId);
+    startPaint(id, bar * STEPS_PER_BAR + indexAt(e));
+  });
+  grid.addEventListener('pointermove', (e) => {
+    if (painting?.id !== id) return;
+    const step = bar * STEPS_PER_BAR + indexAt(e);
+    if (hasBeat(id, step) === painting.erase) {
+      setBeat(id, step, painting.erase);
+      render();
+    }
+  });
+  grid.addEventListener('keydown', (e) => {
+    const move = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    const at = cells.indexOf(e.target);
+    if (!move || at < 0) return;
+    e.preventDefault();
+    cells[at].tabIndex = -1;
+    const next = cells[clamp(at + move, 0, cells.length - 1)];
+    next.tabIndex = 0;
+    next.focus();
+  });
   $('beats').append(el);
   return { id, el, pad, cells };
 });
 
-function render() {
-  const step = Math.floor(player.position()) % (song.bars * STEPS_PER_BAR);
-  const key = `${step}:${player.playing}`;
-  if (key === shown) return;
-  shown = key;
-  const bar = Math.floor(step / STEPS_PER_BAR);
-  const anySolo = IDS.some((id) => song.tracks[id].solo);
-  $('name').textContent = song.name;
-  $('bar').textContent = `Xanə ${bar + 1}/${song.bars}`;
-  $('play').textContent = player.playing ? 'Dayan' : 'Çal';
-  for (const { id, el, pad, cells } of rows) {
-    const track = song.tracks[id];
-    const silent = anySolo ? !track.solo : track.mute;
-    el.classList.toggle('silent', silent);
-    cells.forEach((cell, i) => {
-      const at = bar * STEPS_PER_BAR + i;
-      const on = track.notes.some((n) => n.s === at);
-      cell.classList.toggle('on', on);
-      cell.classList.toggle('held', !on && track.notes.some((n) => n.s < at && at < n.s + n.l));
-      cell.classList.toggle('now', player.playing && at === step);
-    });
-    pad.classList.toggle('hit', player.playing && !silent && track.notes.some((n) => n.s === step));
-  }
-}
+/* ---------- Sound picker ---------- */
 
-function animate() {
+const noteName = (pitch) => `${NAMES[pitch % 12]} ${Math.floor(pitch / 12) - 1}`;
+const soundName = (id, pitch) =>
+  id === 'drum' ? INSTRUMENTS.drum.rows.find((r) => r.pitch === pitch).label : noteName(pitch);
+
+function select(id) {
+  if (selected === id) return;
+  selected = id;
+  renderPicker();
   render();
-  if (player.playing) requestAnimationFrame(animate);
 }
 
-$('play').addEventListener('click', async () => {
+function choose(pitch) {
+  sound[selected].pitch = pitch;
+  hear(selected, pitch);
+  renderPicker();
+}
+
+function renderPicker() {
+  const { rows: all, name, color } = INSTRUMENTS[selected];
+  const { pitch: chosen } = sound[selected];
+  const isDrum = selected === 'drum';
+  $('picker').style.setProperty('--track', color);
+  $('picker-name').textContent = name;
+  $('sound-name').textContent = soundName(selected, chosen);
+  $('octaves').hidden = isDrum;
+  const low = Math.floor(chosen / 12) * 12;
+  const has = (p) => all.some((r) => r.pitch === p);
+  $('lower').disabled = !has(chosen - 12);
+  $('higher').disabled = !has(chosen + 12);
+
+  const list = isDrum ? [...all].reverse().map((r) => r.pitch) : Array.from({ length: 12 }, (_, i) => low + i);
+  let whites = 0;
+  const keys = list.map((pitch) => {
+    const key = document.createElement('button');
+    const black = !isDrum && [1, 3, 6, 8, 10].includes(pitch % 12);
+    key.className = `key ${isDrum ? '' : black ? 'black' : 'white'}`;
+    if (black) key.style.left = `${(whites / 7) * 100}%`;
+    else whites++;
+    key.textContent = isDrum ? soundName(selected, pitch) : black ? '' : NAMES[pitch % 12];
+    key.setAttribute('aria-label', soundName(selected, pitch));
+    key.setAttribute('aria-pressed', pitch === chosen);
+    key.classList.toggle('chosen', pitch === chosen);
+    key.disabled = !has(pitch);
+    key.addEventListener('click', () => {
+      choose(pitch);
+      // The keys are rebuilt, so put the focus back where it was.
+      $('sounds').querySelector('.chosen').focus({ focusVisible: false });
+    });
+    return key;
+  });
+  $('sounds').className = isDrum ? 'kit' : 'keys';
+  $('sounds').replaceChildren(...keys);
+}
+$('lower').addEventListener('click', () => choose(sound[selected].pitch - 12));
+$('higher').addEventListener('click', () => choose(sound[selected].pitch + 12));
+
+/* ---------- Playback and bars ---------- */
+
+const looping = () => player.range !== null;
+function goToBar(next) {
+  bar = clamp(next, 0, song.bars - 1);
+  if (looping()) player.range = [bar * STEPS_PER_BAR, (bar + 1) * STEPS_PER_BAR];
+  player.seek(bar * STEPS_PER_BAR);
+  render();
+}
+$('prev-bar').addEventListener('click', () => goToBar(bar - 1));
+$('next-bar').addEventListener('click', () => goToBar(bar + 1));
+$('loop-bar').addEventListener('click', () => {
+  player.range = looping() ? null : [bar * STEPS_PER_BAR, (bar + 1) * STEPS_PER_BAR];
+  render();
+});
+
+async function togglePlay() {
   if (player.playing) {
-    player.start = Math.floor(player.position()) % (song.bars * STEPS_PER_BAR);
     player.stop();
+    player.start = bar * STEPS_PER_BAR;
   } else {
     await player.play();
   }
   animate();
+}
+$('play').addEventListener('click', togglePlay);
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && !e.target.matches('button')) {
+    e.preventDefault();
+    togglePlay();
+  } else if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') {
+    e.preventDefault();
+    undo();
+  }
 });
 
+function undo() {
+  if (!undoStack.length) return;
+  song = JSON.parse(undoStack.pop());
+  save();
+}
+$('undo').addEventListener('click', undo);
+
+/* ---------- Drawing ---------- */
+
+function render() {
+  const step = Math.floor(player.position()) % totalSteps(song);
+  // Hold the view still while beats are being painted.
+  if (player.playing && !painting) bar = Math.floor(step / STEPS_PER_BAR);
+  const anySolo = IDS.some((id) => song.tracks[id].solo);
+  $('name').textContent = song.name || 'Adsız mahnı';
+  $('bar').textContent = `Xanə ${bar + 1}/${song.bars}`;
+  $('prev-bar').disabled = bar === 0;
+  $('next-bar').disabled = bar >= song.bars - 1;
+  $('undo').disabled = !undoStack.length;
+  $('loop-bar').setAttribute('aria-pressed', looping());
+  setIcon($('play'), player.playing ? 'stop' : 'play');
+  $('play').setAttribute('aria-label', player.playing ? 'Dayan' : 'Çal');
+
+  for (const { id, el, pad, cells } of rows) {
+    const track = song.tracks[id];
+    const silent = anySolo ? !track.solo : track.mute;
+    el.classList.toggle('silent', silent);
+    el.classList.toggle('selected', id === selected);
+    cells.forEach((cell, i) => {
+      const at = bar * STEPS_PER_BAR + i;
+      const here = track.notes.filter((n) => n.s === at);
+      const text = here.map((n) => soundName(id, n.p)).join(', ');
+      cell.classList.toggle('on', here.length > 0);
+      cell.classList.toggle('held', !here.length && track.notes.some((n) => n.s < at && at < n.s + n.l));
+      cell.classList.toggle('now', player.playing && at === step);
+      if (cell.title !== text) cell.title = text;
+      cell.setAttribute('aria-pressed', here.length > 0);
+      cell.setAttribute('aria-label', `Beat ${i + 1}${text ? `: ${text}` : ''}`);
+    });
+    pad.classList.toggle('hit', player.playing && !silent && hasBeat(id, step));
+  }
+}
+
+let lastStep = -1;
+function animate() {
+  const step = Math.floor(player.position());
+  if (step !== lastStep || !player.playing) render();
+  lastStep = step;
+  if (player.playing) requestAnimationFrame(animate);
+}
+
+/* ---------- Studio ---------- */
+
 $('studio').addEventListener('click', async () => {
-  // Reuse an open studio, so two copies never overwrite each other's autosave.
+  // Reuse an open studio, so there is only ever one.
   const url = chrome.runtime.getURL('editor.html');
   const open = (await chrome.runtime.getContexts({ contextTypes: ['TAB'] }))
     .find((c) => c.documentUrl === url);
@@ -87,11 +281,12 @@ $('studio').addEventListener('click', async () => {
 
 // Follow changes made in the studio while the popup is open.
 window.addEventListener('storage', (e) => {
-  if (e.key !== 'song') return;
+  if (e.key !== 'song' || painting) return;
   song = loadSaved();
+  undoStack.length = 0;
   player.applyLevels();
-  shown = '';
-  render();
+  goToBar(bar);
 });
 
+renderPicker();
 render();
