@@ -66,3 +66,12 @@ export function demoSong() {
   add('drum', 0, [[0, 1, 8]], 0.5);
   return song;
 }
+
+/** The autosaved song, or the demo when there is none yet. */
+export function loadSaved() {
+  try {
+    return cleanSong(JSON.parse(localStorage.getItem('song')));
+  } catch {
+    return demoSong();
+  }
+}

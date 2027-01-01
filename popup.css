@@ -1,0 +1,17 @@
+.popup { width: 380px; padding: 12px; }
+.popup header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.popup h1 { font-size: 15px; }
+.beats { display: grid; gap: 6px; }
+.beat-row { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 8px; }
+.pad { border: 1px solid var(--line); border-left: 4px solid var(--track); border-radius: 6px; background: var(--surface); padding: 7px 6px; text-align: left; font-weight: 600; }
+.pad.hit { background: var(--track); color: #fff; }
+.beat-row.silent { opacity: .4; }
+.cells { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; }
+.cell { height: 32px; border-radius: 3px; background: var(--line); }
+.cell:nth-child(4n+1):not(:first-child) { margin-left: 3px; }
+.cell.held { background: color-mix(in srgb, var(--track) 35%, var(--line)); }
+.cell.on { background: var(--track); }
+.cell.now { box-shadow: 0 0 0 2px var(--text); }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+.actions .btn { padding: 9px 12px; }
+#play { min-width: 84px; }

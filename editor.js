@@ -1,18 +1,13 @@
 import { INSTRUMENTS, TUNINGS } from './instruments.js';
 import { Player, STEPS_PER_BAR, totalSteps, renderSong, encodeMp3, encodeWav } from './engine.js';
-import { IDS, emptySong, cleanSong, demoSong } from './song.js';
+import { IDS, emptySong, cleanSong, loadSaved } from './song.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 
 /* ---------- Song, autosave, undo ---------- */
 
-let song;
-try {
-  song = cleanSong(JSON.parse(localStorage.getItem('song')));
-} catch {
-  song = demoSong();
-}
+let song = loadSaved();
 let selected = 'qanun';
 let selection = new Set(); // Selected note objects of the current instrument.
 let undoStack = [];
