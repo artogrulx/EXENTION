@@ -9,7 +9,10 @@ guitar, drums and piano**. The editor is in Azerbaijani.
 - Volume, mute and solo for each instrument.
 - Export to MP3 or WAV, or save the song as a file to edit later.
 
-The extension asks for no permissions, and your songs stay in your browser.
+Website and live demo: <https://artogrulx.github.io/EXENTION/>
+
+The extension asks for no permissions, its security policy blocks network access, and your songs
+stay in your browser.
 
 ## Install
 
@@ -32,6 +35,16 @@ Needs Chrome 116 or newer, or another Chromium browser such as Edge or Brave.
 | `icons.svg`, `border.svg` | Icons and the carpet border |
 | `fonts/` | [Geologica](https://fonts.google.com/specimen/Geologica), SIL Open Font License |
 | `vendor/lamejs.js` | MP3 encoder ([lamejs](https://www.npmjs.com/package/@breezystack/lamejs), LGPL-3.0) |
+
+## Website
+
+GitHub Pages serves the `github-pages` branch as the website, so its demo is the real app.
+
+| File | Purpose |
+| --- | --- |
+| `index.html`, `az.html`, `privacy.html` | Pages in English and Azerbaijani |
+| `site/site.js` | Store links: fill in `STORES` to show store buttons |
+| `site/build-zip.sh` | Rebuilds the download. Run it after changing the app |
 
 ## License
 

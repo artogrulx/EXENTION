@@ -1,4 +1,11 @@
 .popup { width: 440px; }
+.popup.embedded { width: auto; }
+@media (max-width: 400px) {
+  .embedded .beat-row { grid-template-columns: 36px 1fr; gap: 4px; }
+  .embedded .pad span { display: none; }
+  .embedded .cells { gap: 2px; }
+  .embedded #loop-bar { font-size: 0; gap: 0; }
+}
 .popup main { padding: 12px 14px 14px; }
 .popup header, .popup footer, .picker-head, .row { display: flex; align-items: center; gap: 8px; }
 .popup h1 { font-size: 17px; font-weight: 600; }

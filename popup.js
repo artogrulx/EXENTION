@@ -266,6 +266,10 @@ function animate() {
 /* ---------- Studio ---------- */
 
 $('studio').addEventListener('click', async () => {
+  if (!globalThis.chrome?.runtime?.id) {
+    window.open('editor.html', 'exention-studio'); // Running as the demo on the website.
+    return;
+  }
   // Reuse an open studio, so there is only ever one.
   const url = chrome.runtime.getURL('editor.html');
   const open = (await chrome.runtime.getContexts({ contextTypes: ['TAB'] }))
@@ -288,5 +292,7 @@ window.addEventListener('storage', (e) => {
   goToBar(bar);
 });
 
+// On the website the popup sits in a frame and follows its width.
+document.body.classList.toggle('embedded', window.top !== window);
 renderPicker();
 render();

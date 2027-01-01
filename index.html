@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>EXENTION: the music studio with a qanun</title>
+  <meta name="description" content="Make music in your browser with a qanun, guitar, drums and piano. Free, open source, asks for no permissions." />
+  <link rel="canonical" href="https://artogrulx.github.io/EXENTION/" />
+  <link rel="alternate" hreflang="az" href="https://artogrulx.github.io/EXENTION/az.html" />
+  <link rel="alternate" hreflang="en" href="https://artogrulx.github.io/EXENTION/" />
+  <meta property="og:title" content="EXENTION: the music studio with a qanun" />
+  <meta property="og:description" content="Make music in your browser with a qanun, guitar, drums and piano. Free, open source, asks for no permissions." />
+  <meta property="og:image" content="https://artogrulx.github.io/EXENTION/site/share.png" />
+  <meta property="og:url" content="https://artogrulx.github.io/EXENTION/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="images-32.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="site/site.css" />
+  <script type="module" src="site/site.js"></script>
+</head>
+<body class="site" data-stop="Stop" data-play="Listen" data-store="Get it from {}">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap top">
+    <a class="brand" href="./">EXENTION</a>
+    <nav><a href="#instruments">Instruments</a><a href="#studio">Studio</a><a href="#security">Security</a><a href="#install">Install</a></nav>
+    <a href="az.html" lang="az" hreflang="az">Azərbaycanca</a>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero">
+      <div class="pitch">
+        <h1>The beat maker with a qanun in it</h1>
+        <p class="lead">Lay down beats on four instruments, turn them into a song in the full studio and download it as an MP3. A free extension for Chrome and Edge.</p>
+        <div class="actions">
+          <a class="btn primary" href="site/EXENTION-Music-Studio.zip" download>Download ZIP</a>
+          <a class="btn" href="editor.html">Open the studio in your browser</a>
+        </div>
+      </div>
+      <div class="demo">
+        <iframe src="popup.html" title="EXENTION beat maker, working demo"></iframe>
+        <p>This is the real thing. Press some beats, then play.</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="instruments">
+      <h2>Four instruments, each with its own voice</h2>
+      <p class="sub">The sounds are made in code, not taken from recordings. Press one to hear it.</p>
+      <ul class="instruments">
+        <li class="qanun">
+          <svg aria-hidden="true"><use href="icons.svg#qanun"/></svg>
+          <h3>Qanun</h3>
+          <p>Three nylon strings on every note, with quarter-tone tunings for Rast and Bayati.</p>
+          <button class="btn listen" data-instrument="qanun" aria-label="Listen: Qanun"><svg aria-hidden="true"><use href="icons.svg#play"/></svg><span>Listen</span></button>
+        </li>
+        <li class="guitar">
+          <svg aria-hidden="true"><use href="icons.svg#guitar"/></svg>
+          <h3>Guitar</h3>
+          <p>A wooden-bodied acoustic. Chords open up as if strummed by hand.</p>
+          <button class="btn listen" data-instrument="guitar" aria-label="Listen: Guitar"><svg aria-hidden="true"><use href="icons.svg#play"/></svg><span>Listen</span></button>
+        </li>
+        <li class="drum">
+          <svg aria-hidden="true"><use href="icons.svg#drum"/></svg>
+          <h3>Drums</h3>
+          <p>Nine sounds, from kick to crash.</p>
+          <button class="btn listen" data-instrument="drum" aria-label="Listen: Drums"><svg aria-hidden="true"><use href="icons.svg#play"/></svg><span>Listen</span></button>
+        </li>
+        <li class="piano">
+          <svg aria-hidden="true"><use href="icons.svg#piano"/></svg>
+          <h3>Piano</h3>
+          <p>Nearly six octaves with a soft, long decay.</p>
+          <button class="btn listen" data-instrument="piano" aria-label="Listen: Piano"><svg aria-hidden="true"><use href="icons.svg#play"/></svg><span>Listen</span></button>
+        </li>
+      </ul>
+    </section>
+
+    <section class="wrap" id="studio">
+      <h2>Beats in the popup, songs in the studio</h2>
+      <p class="sub">Everything you make in the popup is waiting for you in the studio. Both work on the same song.</p>
+      <a class="shot" href="editor.html"><img src="site/studio.webp" width="1800" height="1085" alt="The EXENTION studio: four instrument lanes above a piano-roll note editor" loading="lazy" /></a>
+      <dl class="facts">
+        <div><dt>Draw it or play it</dt><dd>Place notes with the mouse, or play them on your computer keyboard and record.</dd></div>
+        <div><dt>Up to 64 bars</dt><dd>Set the tempo, and volume, mute and solo for each instrument.</dd></div>
+        <div><dt>MP3 and WAV</dt><dd>Songs are rendered on your computer and never go to a server.</dd></div>
+        <div><dt>Mistakes are fine</dt><dd>Undo, redo and autosave have you covered.</dd></div>
+      </dl>
+    </section>
+
+    <section class="secure" id="security">
+      <div class="wrap">
+        <div>
+          <h2>Your songs stay with you</h2>
+          <p class="sub">These are not promises. You can check each one in the code.</p>
+          <p class="links"><a href="https://github.com/artogrulx/EXENTION">Read the code</a><a href="privacy.html">Privacy policy</a></p>
+        </div>
+        <dl>
+        <div><dt>Asks for no permissions</dt><dd>The extension cannot see your sites, tabs or history.</dd></div>
+        <div><dt>Never goes online</dt><dd>Network connections are blocked by the extension’s own security policy.</dd></div>
+        <div><dt>Collects nothing</dt><dd>No account, ads or tracking. Songs are stored only in your browser.</dd></div>
+        <div><dt>Open source</dt><dd>All the code is on GitHub under the GPL-3.0 license.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap install" id="install">
+      <div>
+        <h2>Install it in a minute</h2>
+        <p class="sub">For Chrome 116 or newer, Microsoft Edge and other Chromium browsers. The app itself is in Azerbaijani.</p>
+        <div class="actions"><a class="btn primary" href="site/EXENTION-Music-Studio.zip" download>Download ZIP</a></div>
+      </div>
+      <ol>
+        <li><a href="site/EXENTION-Music-Studio.zip" download>Download the ZIP file</a> and unzip it.</li>
+        <li>Go to <code>chrome://extensions</code>. In Edge: <code>edge://extensions</code>.</li>
+        <li>Turn on <strong>Developer mode</strong>.</li>
+        <li>Click <strong>Load unpacked</strong> and choose the <code>EXENTION-Music-Studio</code> folder.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>Open source, GPL-3.0</span>
+    <a href="https://github.com/artogrulx/EXENTION">GitHub</a>
+    <a href="https://github.com/artogrulx/EXENTION/issues">Report a problem</a>
+    <a href="privacy.html">Privacy policy</a>
+  </footer>
+</body>
+</html>

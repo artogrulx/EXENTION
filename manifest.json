@@ -3,7 +3,7 @@
   "name": "EXENTION Music Studio",
   "short_name": "EXENTION",
   "description": "Music editor with qanun, guitar, drums and piano. Compose, record and export MP3 or WAV.",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "minimum_chrome_version": "116",
   "action": {
     "default_title": "EXENTION",
@@ -20,5 +20,9 @@
     "32": "images-32.png",
     "48": "images-48.png",
     "128": "images-128.png"
+  },
+  "homepage_url": "https://artogrulx.github.io/EXENTION/",
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
   }
 }

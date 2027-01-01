@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>EXENTION: qanunlu musiqi studiyası</title>
+  <meta name="description" content="Qanun, gitara, baraban və piano ilə brauzerdə musiqi yığın. Pulsuz, açıq kodlu, heç bir icazə istəmir." />
+  <link rel="canonical" href="https://artogrulx.github.io/EXENTION/az.html" />
+  <link rel="alternate" hreflang="az" href="https://artogrulx.github.io/EXENTION/az.html" />
+  <link rel="alternate" hreflang="en" href="https://artogrulx.github.io/EXENTION/" />
+  <meta property="og:title" content="EXENTION: qanunlu musiqi studiyası" />
+  <meta property="og:description" content="Qanun, gitara, baraban və piano ilə brauzerdə musiqi yığın. Pulsuz, açıq kodlu, heç bir icazə istəmir." />
+  <meta property="og:image" content="https://artogrulx.github.io/EXENTION/site/share.png" />
+  <meta property="og:url" content="https://artogrulx.github.io/EXENTION/az.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="images-32.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="site/site.css" />
+  <script type="module" src="site/site.js"></script>
+</head>
+<body class="site" data-stop="Dayan" data-play="Dinlə" data-store="{} mağazasından quraşdır">
+  <a class="skip" href="#main">Məzmuna keç</a>
+  <header class="wrap top">
+    <a class="brand" href="az.html">EXENTION</a>
+    <nav><a href="#aletler">Alətlər</a><a href="#studiya">Studiya</a><a href="#tehlukesizlik">Təhlükəsizlik</a><a href="#qurasdirma">Quraşdırma</a></nav>
+    <a href="./" lang="en" hreflang="en">English</a>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero">
+      <div class="pitch">
+        <h1>Qanunu olan beat maker</h1>
+        <p class="lead">Dörd alətlə beat yığın, tam studiyada mahnıya çevirin, MP3 kimi yükləyin. Chrome və Edge üçün pulsuz extension.</p>
+        <div class="actions">
+          <a class="btn primary" href="site/EXENTION-Music-Studio.zip" download>ZIP yüklə</a>
+          <a class="btn" href="editor.html">Studiyanı brauzerdə aç</a>
+        </div>
+      </div>
+      <div class="demo">
+        <iframe src="popup.html" title="EXENTION beat maker, işlək nümunə"></iframe>
+        <p>Budur, işləyir. Xanalara basın, sonra çalın.</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="aletler">
+      <h2>Dörd alət, hər birinin öz səsi</h2>
+      <p class="sub">Səslər yazıdan götürülmür, kodla yaradılır. Basın, dinləyin.</p>
+      <ul class="instruments">
+        <li class="qanun">
+          <svg aria-hidden="true"><use href="icons.svg#qanun"/></svg>
+          <h3>Qanun</h3>
+          <p>Hər notda üç neylon sim. Rast və Bayatı üçün çərək tonlu köklənmə var.</p>
+          <button class="btn listen" data-instrument="qanun" aria-label="Dinlə: Qanun"><svg aria-hidden="true"><use href="icons.svg#play"/></svg><span>Dinlə</span></button>
+        </li>
+        <li class="guitar">
+          <svg aria-hidden="true"><use href="icons.svg#guitar"/></svg>
+          <h3>Gitara</h3>
+          <p>Taxta gövdəli akustik gitara. Akkordlar əl ilə vurulmuş kimi açılır.</p>
+          <button class="btn listen" data-instrument="guitar" aria-label="Dinlə: Gitara"><svg aria-hidden="true"><use href="icons.svg#play"/></svg><span>Dinlə</span></button>
+        </li>
+        <li class="drum">
+          <svg aria-hidden="true"><use href="icons.svg#drum"/></svg>
+          <h3>Baraban</h3>
+          <p>Kikdən crash-a qədər doqquz səs.</p>
+          <button class="btn listen" data-instrument="drum" aria-label="Dinlə: Baraban"><svg aria-hidden="true"><use href="icons.svg#play"/></svg><span>Dinlə</span></button>
+        </li>
+        <li class="piano">
+          <svg aria-hidden="true"><use href="icons.svg#piano"/></svg>
+          <h3>Piano</h3>
+          <p>Altı oktavaya yaxın diapazon, yumşaq və uzun sönmə.</p>
+          <button class="btn listen" data-instrument="piano" aria-label="Dinlə: Piano"><svg aria-hidden="true"><use href="icons.svg#play"/></svg><span>Dinlə</span></button>
+        </li>
+      </ul>
+    </section>
+
+    <section class="wrap" id="studiya">
+      <h2>Popup-da beat, studiyada mahnı</h2>
+      <p class="sub">Popup-da yığdığınız hər şey studiyada sizi gözləyir. İkisi eyni mahnı üzərində işləyir.</p>
+      <a class="shot" href="editor.html"><img src="site/studio.webp" width="1800" height="1085" alt="EXENTION studiyası: dörd alət zolağı və piano klaviaturalı not redaktoru" loading="lazy" /></a>
+      <dl class="facts">
+        <div><dt>Çəkin və ya çalın</dt><dd>Notları siçanla qoyun, yaxud kompüter klaviaturası ilə çalıb yazın.</dd></div>
+        <div><dt>64 xanəyə qədər</dt><dd>Temp, səs səviyyəsi, səssiz və solo hər alət üçün ayrıca.</dd></div>
+        <div><dt>MP3 və WAV</dt><dd>Mahnı kompüterinizdə hazırlanır, heç bir serverə getmir.</dd></div>
+        <div><dt>Səhvdən qorxmayın</dt><dd>Geri al, qaytar və avtomatik saxlama var.</dd></div>
+      </dl>
+    </section>
+
+    <section class="secure" id="tehlukesizlik">
+      <div class="wrap">
+        <div>
+          <h2>Mahnınız sizdə qalır</h2>
+          <p class="sub">Bunlar vəd deyil, kodda yoxlaya biləcəyiniz faktlardır.</p>
+          <p class="links"><a href="https://github.com/artogrulx/EXENTION">Kodu oxuyun</a><a href="privacy.html#az">Məxfilik siyasəti</a></p>
+        </div>
+        <dl>
+        <div><dt>Heç bir icazə istəmir</dt><dd>Extension saytlarınızı, tab-larınızı və tarixçənizi görə bilmir.</dd></div>
+        <div><dt>İnternetə çıxmır</dt><dd>Şəbəkə bağlantısı extension-un təhlükəsizlik qaydası ilə bağlanıb.</dd></div>
+        <div><dt>Məlumat toplamır</dt><dd>Hesab, reklam və izləmə yoxdur. Mahnılar yalnız brauzerinizdə saxlanır.</dd></div>
+        <div><dt>Kodu açıqdır</dt><dd>Bütün kod GitHub-da GPL-3.0 lisenziyası ilədir.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap install" id="qurasdirma">
+      <div>
+        <h2>Bir dəqiqəyə quraşdırın</h2>
+        <p class="sub">Chrome 116 və ya daha yeni, Microsoft Edge və digər Chromium brauzerləri üçün.</p>
+        <div class="actions"><a class="btn primary" href="site/EXENTION-Music-Studio.zip" download>ZIP yüklə</a></div>
+      </div>
+      <ol>
+        <li><a href="site/EXENTION-Music-Studio.zip" download>ZIP faylını yükləyin</a> və açın.</li>
+        <li><code>chrome://extensions</code> səhifəsinə keçin. Edge-də: <code>edge://extensions</code>.</li>
+        <li><strong>Developer mode</strong> rejimini yandırın.</li>
+        <li><strong>Load unpacked</strong> basın və <code>EXENTION-Music-Studio</code> qovluğunu seçin.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>Açıq kodlu layihə, GPL-3.0</span>
+    <a href="https://github.com/artogrulx/EXENTION">GitHub</a>
+    <a href="https://github.com/artogrulx/EXENTION/issues">Problem bildir</a>
+    <a href="privacy.html#az">Məxfilik siyasəti</a>
+  </footer>
+</body>
+</html>
