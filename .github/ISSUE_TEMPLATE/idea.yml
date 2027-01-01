@@ -1,0 +1,13 @@
+name: Idea
+description: Suggest an instrument, tuning or feature
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do?
+      description: You can write in English, Azerbaijani or Russian.
+    validations: { required: true }
+  - type: textarea
+    id: example
+    attributes: { label: Example, description: 'A song, recording or other app that shows it' }

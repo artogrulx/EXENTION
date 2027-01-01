@@ -1,0 +1,57 @@
+# Started by hand: Actions > Release > Run workflow. Publishes the version in manifest.json.
+# Add the signing key as the repository secret CRX_PRIVATE_KEY to include a CRX file.
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Create a draft to check before publishing
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lint
+      - run: npm test
+      - name: Build
+        env:
+          CRX_PRIVATE_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+        run: |
+          if [ -n "$CRX_PRIVATE_KEY" ]; then
+            key="$RUNNER_TEMP/key.pem"
+            trap 'rm -f "$key"' EXIT
+            (umask 077 && printf '%s\n' "$CRX_PRIVATE_KEY" > "$key")
+            scripts/package.sh "$key"
+          else
+            echo "::warning::CRX_PRIVATE_KEY is not set, so this release has no CRX file."
+            scripts/package.sh
+          fi
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.draft }}
+        run: |
+          version=$(jq -r .version manifest.json)
+          # The notes are this version's section of the changelog.
+          awk -v v="## $version" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" dist/* --target "$GITHUB_SHA" --draft="$DRAFT" \
+            --title "EXENTION Music Studio $version" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes
