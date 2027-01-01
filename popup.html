@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="az">
+<html>
 <head>
   <meta charset="UTF-8" />
   <title>EXENTION</title>
@@ -9,11 +9,12 @@
 </head>
 <body class="popup">
   <main>
+    <div class="top"><strong class="grow">EXENTION</strong><div id="languages" class="languages" role="group" data-t-label="language"></div></div>
     <header>
       <h1 id="name" class="clip grow"></h1>
-      <button id="prev-bar" class="btn icon" aria-label="Əvvəlki xanə"><svg><use href="icons.svg#left"/></svg></button>
+      <button id="prev-bar" class="btn icon" data-t-label="prevBar"><svg><use href="icons.svg#left"/></svg></button>
       <span id="bar" class="num"></span>
-      <button id="next-bar" class="btn icon" aria-label="Növbəti xanə"><svg><use href="icons.svg#right"/></svg></button>
+      <button id="next-bar" class="btn icon" data-t-label="nextBar"><svg><use href="icons.svg#right"/></svg></button>
     </header>
 
     <div id="beats" class="beats"></div>
@@ -23,20 +24,20 @@
         <strong id="picker-name"></strong>
         <span id="sound-name" class="muted grow"></span>
         <div id="octaves" class="row">
-          <button id="lower" class="btn icon small-btn" aria-label="Oktava aşağı"><svg><use href="icons.svg#left"/></svg></button>
-          <span class="muted small">Oktava</span>
-          <button id="higher" class="btn icon small-btn" aria-label="Oktava yuxarı"><svg><use href="icons.svg#right"/></svg></button>
+          <button id="lower" class="btn icon small-btn" data-t-label="lower"><svg><use href="icons.svg#left"/></svg></button>
+          <span class="muted small" data-t="octave"></span>
+          <button id="higher" class="btn icon small-btn" data-t-label="higher"><svg><use href="icons.svg#right"/></svg></button>
         </div>
       </div>
       <div id="sounds"></div>
     </section>
 
     <footer>
-      <button id="play" class="play" aria-label="Çal"><svg><use href="icons.svg#play"/></svg></button>
-      <button id="loop-bar" class="btn" aria-pressed="false" title="Yalnız bu xanəni təkrarla"><svg><use href="icons.svg#loop"/></svg>Bu xanə</button>
-      <button id="undo" class="btn icon" aria-label="Geri al" title="Geri al"><svg><use href="icons.svg#undo"/></svg></button>
+      <button id="play" class="play"><svg><use href="icons.svg#play"/></svg></button>
+      <button id="loop-bar" class="btn" aria-pressed="false" data-t-title="thisBarTip"><svg><use href="icons.svg#loop"/></svg><span data-t="thisBar"></span></button>
+      <button id="undo" class="btn icon" data-t-label="undo" data-t-title="undo"><svg><use href="icons.svg#undo"/></svg></button>
       <span class="grow"></span>
-      <button id="studio" class="btn primary">Tam studiya</button>
+      <button id="studio" class="btn primary" data-t="fullStudio"></button>
     </footer>
   </main>
 </body>

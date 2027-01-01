@@ -1,5 +1,6 @@
 import { INSTRUMENTS, TUNINGS } from './instruments.js';
 import { Player, STEPS_PER_BAR, totalSteps, renderSong, encodeMp3, encodeWav } from './engine.js';
+import { t, soundName, songName, startI18n } from './i18n.js';
 import { IDS, emptySong, cleanSong, loadSaved } from './song.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,7 +18,7 @@ function saveSong() {
   try {
     localStorage.setItem('song', JSON.stringify(song));
   } catch {
-    setStatus('Avtomatik yaddaş doludur. "Saxla" ilə faylı saxlayın.', true);
+    setStatus('sFull', { isError: true });
   }
 }
 
@@ -46,12 +47,17 @@ function loadSong(next) {
 const player = new Player(() => song, () => refresh());
 const notes = () => song.tracks[selected].notes;
 
-function setStatus(text, isError = false) {
-  $('status').textContent = text;
+let status = null; // Kept as a key, so the message follows a language change.
+function setStatus(key, { isError = false, ...values } = {}) {
+  status = { key, values };
   $('status').classList.toggle('error', isError);
+  showStatus();
+}
+function showStatus() {
+  $('status').textContent = status.key ? t(status.key, status.values) : '';
 }
 
-setStatus('"Çal" düyməsini basın və ya notları dəyişin.');
+setStatus('sWelcome');
 
 /* ---------- Instrument lanes ---------- */
 
@@ -63,10 +69,10 @@ for (const id of IDS) {
   el.style.setProperty('--track', inst.color);
   el.innerHTML = `
     <div class="lane-head">
-      <button class="lane-name"><svg><use href="icons.svg#${id}"/></svg><span>${inst.name}</span></button>
-      <button class="btn" data-a="mute" title="Səsini bağla">Səssiz</button>
-      <button class="btn" data-a="solo" title="Yalnız bu alət">Solo</button>
-      <input type="range" min="0" max="1" step="0.01" aria-label="${inst.name} səsi" />
+      <button class="lane-name"><svg><use href="icons.svg#${id}"/></svg><span data-t="${id}"></span></button>
+      <button class="btn" data-a="mute" data-t="mute" data-t-title="muteTip"></button>
+      <button class="btn" data-a="solo" data-t="solo" data-t-title="soloTip"></button>
+      <input type="range" min="0" max="1" step="0.01" />
     </div>
     <canvas></canvas>`;
   const lane = {
@@ -203,7 +209,7 @@ function draw() {
     g.globalAlpha = 1;
     if (selected !== 'drum' && n.l * stepW > 44) {
       g.fillStyle = INK;
-      g.fillText(rows[rowOf.get(n.p)].label, nx + 7, ny + ROW_H / 2);
+      g.fillText(soundName(selected, n.p), nx + 7, ny + ROW_H / 2);
     }
     if (selection.has(n)) {
       g.strokeStyle = colors.text;
@@ -232,7 +238,7 @@ function draw() {
     }
     g.fillStyle = held ? INK : black || isDrum ? colors.text : INK;
     const quarter = lowered.includes(rows[r].pitch % 12) ? ' −¼' : '';
-    g.fillText(rows[r].label + quarter, 8, y(r) + ROW_H / 2);
+    g.fillText(soundName(selected, pitch) + quarter, 8, y(r) + ROW_H / 2);
   }
   g.fillStyle = colors.bg;
   g.fillRect(0, 0, width, RULER_H);
@@ -288,17 +294,18 @@ function refresh() {
     lanes[id].mute.setAttribute('aria-pressed', track.mute);
     lanes[id].solo.setAttribute('aria-pressed', track.solo);
     lanes[id].volume.value = track.volume;
+    lanes[id].volume.setAttribute('aria-label', t('volumeOf', { name: t(id) }));
   }
   for (const key of ['name', 'bpm', 'bars', 'tuning']) {
     if (document.activeElement !== $(key) || key === 'tuning') $(key).value = song[key];
   }
-  $('current').textContent = INSTRUMENTS[selected].name;
+  $('current').textContent = t(selected);
   $('chord-box').hidden = selected === 'drum';
   $('tuning-box').hidden = selected !== 'qanun';
   $('undo').disabled = !undoStack.length;
   $('redo').disabled = !redoStack.length;
   $('clear').disabled = !notes().length;
-  $('play').querySelector('span').textContent = player.playing ? 'Dayan' : 'Çal';
+  $('play').querySelector('span').textContent = t(player.playing ? 'stop' : 'play');
   $('play').querySelector('use').setAttribute('href', `icons.svg#${player.playing ? 'stop' : 'play'}`);
   $('current').style.color = INSTRUMENTS[selected].color;
   $('pen').setAttribute('aria-pressed', !erasing);
@@ -528,7 +535,7 @@ document.addEventListener('keydown', (e) => {
     nudge(e.code);
   } else if (!e.repeat && (e.code === 'KeyZ' || e.code === 'KeyX')) {
     octave = clamp(octave + (e.code === 'KeyX' ? 1 : -1), 2, 7);
-    setStatus(`Klaviatura oktavası: ${octave - 1}`);
+    setStatus('sOctave', { n: octave - 1 });
   } else if (!e.repeat) {
     const index = (selected === 'drum' ? DRUM_KEYS : PIANO_KEYS).indexOf(e.code);
     if (index >= 0) pressKey(e.code, selected === 'drum' ? index : octave * 12 + index);
@@ -576,8 +583,8 @@ $('rewind').addEventListener('click', () => {
 $('record').addEventListener('click', async () => {
   recording = !recording;
   $('record').blur(); // So the keyboard plays notes right away.
-  if (recording) setStatus('Yazılır: klaviatura ilə çalın.');
-  else setStatus('');
+  if (recording) setStatus('sRecording');
+  else setStatus(null);
   if (recording && !player.playing) await togglePlay();
   refresh();
 });
@@ -616,7 +623,11 @@ for (const id of ['bpm', 'bars']) {
     changed();
   });
 }
-for (const [id, { name }] of Object.entries(TUNINGS)) $('tuning').append(new Option(name, id));
+for (const id of Object.keys(TUNINGS)) {
+  const option = new Option('', id);
+  option.dataset.t = id;
+  $('tuning').append(option);
+}
 $('tuning').addEventListener('change', () => {
   remember();
   song.tuning = $('tuning').value;
@@ -637,7 +648,7 @@ $('zoom').addEventListener('input', () => {
 
 /* ---------- Files ---------- */
 
-const fileName = (ext) => `${song.name.trim().replace(/[\\/:*?"<>|]/g, '-') || 'mahnı'}.${ext}`;
+const fileName = (ext) => `${song.name.trim().replace(/[\\/:*?"<>|]/g, '-') || t('file')}.${ext}`;
 function download(blob, name) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
@@ -650,11 +661,11 @@ $('new').addEventListener('click', () => {
   remember();
   player.seek(0);
   loadSong(emptySong());
-  setStatus('Yeni mahnı. Əvvəlkinə qayıtmaq üçün "Geri al" düyməsini basın.');
+  setStatus('sNew');
 });
 $('save').addEventListener('click', () => {
   download(new Blob([JSON.stringify(song)], { type: 'application/json' }), fileName('json'));
-  setStatus('Mahnı faylı saxlanıldı. "Aç" ilə yenidən aça bilərsiniz.');
+  setStatus('sSaved');
 });
 $('open').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', async () => {
@@ -666,43 +677,48 @@ $('file').addEventListener('change', async () => {
     remember();
     player.seek(0);
     loadSong(next);
-    setStatus(`Açıldı: ${next.name}`);
+    setStatus('sOpened', { name: next.name });
   } catch {
-    setStatus('Bu fayl açılmadı. Redaktorda saxlanılmış .json faylını seçin.', true);
+    setStatus('sBadFile', { isError: true });
   }
 });
 
 const exportButtons = ['mp3', 'wav'].map($);
 async function exportSong(make, done) {
   if (!IDS.some((id) => song.tracks[id].notes.some((n) => n.s < totalSteps(song)))) {
-    setStatus('Mahnı boşdur. Əvvəlcə not əlavə edin.', true);
+    setStatus('sEmpty', { isError: true });
     return;
   }
   exportButtons.forEach((b) => { b.disabled = true; });
-  setStatus('Hazırlanır…');
+  setStatus('sPreparing');
   try {
     await done(await make(await renderSong(song)));
   } catch (err) {
     console.warn(err);
-    setStatus('Fayl hazırlanmadı. Yenidən cəhd edin.', true);
+    setStatus('sFailed', { isError: true });
   }
   exportButtons.forEach((b) => { b.disabled = false; });
 }
-const toMp3 = (buffer) => encodeMp3(buffer, (p) => setStatus(`MP3 hazırlanır: ${Math.round(p * 100)}%`));
+const toMp3 = (buffer) => encodeMp3(buffer, (p) => setStatus('sMp3Progress', { n: Math.round(p * 100) }));
 
 $('mp3').addEventListener('click', () => exportSong(toMp3, (blob) => {
   download(blob, fileName('mp3'));
-  setStatus('MP3 yükləndi.');
+  setStatus('sMp3');
 }));
 $('wav').addEventListener('click', () => exportSong(encodeWav, (blob) => {
   download(blob, fileName('wav'));
-  setStatus('WAV yükləndi.');
+  setStatus('sWav');
 }));
 
 /* ---------- Start ---------- */
 
+startI18n($('languages'), () => {
+  song.name = songName(song.name);
+  showStatus();
+  refresh();
+});
 readColors();
-document.fonts.load('500 11px Geologica').then(draw); // Canvas text does not wait for the font.
+document.fonts.load('500 11px Geologica', 'Aə♯Я').then(draw); // Canvas text does not wait for the font.
 // Beats edited in the popup show up here right away.
 window.addEventListener('storage', (e) => {
   if (e.key !== 'song' || !e.newValue || drag) return;

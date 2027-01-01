@@ -1,12 +1,13 @@
 // Creating, checking and demo content for songs.
 import { INSTRUMENTS, TUNINGS } from './instruments.js';
+import { t, songName } from './i18n.js';
 
 export const IDS = Object.keys(INSTRUMENTS);
 
 export function emptySong() {
   const tracks = {};
   for (const id of IDS) tracks[id] = { volume: 0.8, mute: false, solo: false, notes: [] };
-  return { name: 'Yeni mahnı', bpm: 100, bars: 8, tuning: 'equal', tracks };
+  return { name: t('newSong'), bpm: 100, bars: 8, tuning: 'equal', tracks };
 }
 
 const number = (value, min, max, fallback) =>
@@ -16,7 +17,7 @@ const number = (value, min, max, fallback) =>
 export function cleanSong(data) {
   if (!data || typeof data !== 'object' || !data.tracks) throw new Error('Not a song');
   const song = emptySong();
-  song.name = String(data.name ?? song.name).slice(0, 80);
+  song.name = songName(String(data.name ?? song.name).slice(0, 80));
   song.bpm = Math.round(number(data.bpm, 40, 240, 100));
   song.bars = Math.round(number(data.bars, 1, 64, 8));
   if (Object.hasOwn(TUNINGS, data.tuning)) song.tuning = data.tuning;
@@ -38,7 +39,7 @@ export function cleanSong(data) {
 /** A short original piece in Re hicaz that uses all four instruments. */
 export function demoSong() {
   const song = emptySong();
-  song.name = 'Nümunə mahnı';
+  song.name = t('demoSong');
   song.bpm = 96;
   const add = (id, bar, list, v) => {
     for (const [s, l, ...pitches] of list) {

@@ -3,11 +3,12 @@
 .top { justify-content: space-between; }
 .group, .transport, .files { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .transport { gap: 6px; }
+.transport .inline { margin-left: 2px; }
 .inline { display: flex; align-items: center; gap: 6px; color: var(--muted); margin-left: 6px; }
-.inline > * { color: var(--text); }
+.inline > :not(.muted) { color: var(--text); }
 .inline input[type=range] { width: 88px; }
 .field { width: 58px; height: 34px; padding: 0 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
-.song-name { width: 220px; height: 38px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; background: none; font-size: 20px; font-weight: 600; }
+.song-name { flex: 1 1 140px; width: 0; min-width: 120px; max-width: 320px; height: 38px; padding: 0 4px; border: 1px solid transparent; border-radius: 8px; background: none; font-size: 18px; font-weight: 600; }
 .song-name:hover { border-color: var(--line); }
 .transport .play { min-width: 104px; min-height: 42px; border-radius: 21px; font-size: 15px; }
 #record svg { color: #ec6a52; }
@@ -15,11 +16,12 @@
 #record[aria-pressed=true] svg { color: inherit; }
 .position { min-width: 52px; text-align: center; font-size: 20px; font-weight: 500; }
 
+.files .languages { margin-right: 6px; }
 .lanes { display: grid; gap: 3px; padding: 0 14px 4px; }
 .lane { display: flex; align-items: stretch; height: 46px; border-radius: 10px; background: var(--surface); overflow: hidden; }
 .lane.selected { background: var(--raised); box-shadow: inset 4px 0 var(--track); }
-.lane-head { display: flex; align-items: center; gap: 6px; width: 340px; padding: 0 12px 0 6px; }
-.lane-name { display: flex; align-items: center; gap: 9px; width: 116px; height: 100%; padding: 0 8px; border: 0; background: none; color: var(--track); font-weight: 600; }
+.lane-head { display: flex; align-items: center; gap: 6px; width: 352px; padding: 0 12px 0 6px; }
+.lane-name { display: flex; align-items: center; gap: 9px; width: 124px; height: 100%; padding: 0 8px; border: 0; background: none; color: var(--track); font-weight: 600; }
 .lane-name svg { width: 22px; height: 22px; }
 .lane-name span { color: var(--text); font-size: 14px; }
 .lane-head .btn { min-height: 26px; padding: 0 8px; font-size: 12px; background: var(--bg); }

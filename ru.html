@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>EXENTION: музыкальная студия с кануном</title>
+  <meta name="description" content="Создавайте музыку в браузере: канун, гитара, ударные и пианино. Бесплатно, с открытым кодом, без разрешений." />
+  <link rel="canonical" href="https://artogrulx.github.io/EXENTION/ru.html" />
+  <link rel="alternate" hreflang="az" href="https://artogrulx.github.io/EXENTION/az.html" />
+  <link rel="alternate" hreflang="ru" href="https://artogrulx.github.io/EXENTION/ru.html" />
+  <link rel="alternate" hreflang="en" href="https://artogrulx.github.io/EXENTION/" />
+  <meta property="og:title" content="EXENTION: музыкальная студия с кануном" />
+  <meta property="og:description" content="Создавайте музыку в браузере: канун, гитара, ударные и пианино. Бесплатно, с открытым кодом, без разрешений." />
+  <meta property="og:image" content="https://artogrulx.github.io/EXENTION/site/share-ru.png" />
+  <meta property="og:url" content="https://artogrulx.github.io/EXENTION/ru.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="images-32.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="site/site.css" />
+  <script type="module" src="site/site.js"></script>
+</head>
+<body class="site" data-stop="Стоп" data-play="Слушать" data-store="Установить из {}">
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="wrap top">
+    <a class="brand" href="ru.html">EXENTION</a>
+    <nav><a href="#instruments">Инструменты</a><a href="#studio">Студия</a><a href="#security">Безопасность</a><a href="#install">Установка</a></nav>
+    <div class="languages"><a href="az.html" lang="az" hreflang="az" title="Azərbaycanca" aria-label="Azərbaycanca"><svg aria-hidden="true"><use href="icons.svg#flag-az"/></svg>AZ</a><a href="ru.html" lang="ru" hreflang="ru" title="Русский" aria-label="Русский" aria-current="page"><svg aria-hidden="true"><use href="icons.svg#flag-ru"/></svg>RU</a><a href="./" lang="en" hreflang="en" title="English" aria-label="English"><svg aria-hidden="true"><use href="icons.svg#flag-en"/></svg>EN</a></div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero">
+      <div class="pitch">
+        <h1>Битмейкер, в котором есть канун</h1>
+        <p class="lead">Собирайте биты на четырёх инструментах, превращайте их в песню в студии и скачивайте в MP3. Бесплатное расширение для Chrome и Edge.</p>
+        <div class="actions">
+          <a class="btn primary" href="site/EXENTION-Music-Studio.zip" download>Скачать ZIP</a>
+          <a class="btn" href="editor.html?lang=ru">Открыть студию в браузере</a>
+        </div>
+      </div>
+      <div class="demo">
+        <iframe src="popup.html?lang=ru" title="Битмейкер EXENTION, рабочая версия"></iframe>
+        <p>Это не картинка. Нажмите на клетки и включите.</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="instruments">
+      <h2>Четыре инструмента, у каждого свой голос</h2>
+      <p class="sub">Звуки создаются кодом, а не взяты из записей. Нажмите и послушайте.</p>
+      <ul class="instruments">
+        <li class="qanun">
+          <svg aria-hidden="true"><use href="icons.svg#qanun"/></svg>
+          <h3>Канун</h3>
+          <p>По три нейлоновые струны на каждую ноту и четвертитоновый строй для Раста и Баяты.</p>
+          <button class="btn listen" data-instrument="qanun" aria-label="Слушать: канун"><svg aria-hidden="true"><use href="icons.svg#play"/></svg><span>Слушать</span></button>
+        </li>
+        <li class="guitar">
+          <svg aria-hidden="true"><use href="icons.svg#guitar"/></svg>
+          <h3>Гитара</h3>
+          <p>Акустика с деревянным корпусом. Аккорды звучат так, будто их взяли рукой.</p>
+          <button class="btn listen" data-instrument="guitar" aria-label="Слушать: гитара"><svg aria-hidden="true"><use href="icons.svg#play"/></svg><span>Слушать</span></button>
+        </li>
+        <li class="drum">
+          <svg aria-hidden="true"><use href="icons.svg#drum"/></svg>
+          <h3>Ударные</h3>
+          <p>Девять звуков, от бочки до крэша.</p>
+          <button class="btn listen" data-instrument="drum" aria-label="Слушать: ударные"><svg aria-hidden="true"><use href="icons.svg#play"/></svg><span>Слушать</span></button>
+        </li>
+        <li class="piano">
+          <svg aria-hidden="true"><use href="icons.svg#piano"/></svg>
+          <h3>Пианино</h3>
+          <p>Почти шесть октав и мягкое, долгое затухание.</p>
+          <button class="btn listen" data-instrument="piano" aria-label="Слушать: пианино"><svg aria-hidden="true"><use href="icons.svg#play"/></svg><span>Слушать</span></button>
+        </li>
+      </ul>
+    </section>
+
+    <section class="wrap" id="studio">
+      <h2>Биты в окошке, песни в студии</h2>
+      <p class="sub">Всё, что вы собрали в маленьком окне, ждёт вас в студии. Это одна и та же песня.</p>
+      <a class="shot" href="editor.html?lang=ru"><img src="site/studio-ru.webp" width="1800" height="1085" alt="Студия EXENTION: дорожки четырёх инструментов и редактор нот с клавиатурой пианино" loading="lazy" /></a>
+      <dl class="facts">
+        <div><dt>Рисуйте или играйте</dt><dd>Ставьте ноты мышью или играйте на клавиатуре компьютера и записывайте.</dd></div>
+        <div><dt>До 64 тактов</dt><dd>Темп, а также громкость, тишина и соло для каждого инструмента.</dd></div>
+        <div><dt>MP3 и WAV</dt><dd>Песня создаётся на вашем компьютере и не уходит на сервер.</dd></div>
+        <div><dt>Ошибаться можно</dt><dd>Есть отмена, возврат и автосохранение.</dd></div>
+      </dl>
+    </section>
+
+    <section class="secure" id="security">
+      <div class="wrap">
+        <div>
+          <h2>Ваши песни остаются у вас</h2>
+          <p class="sub">Это не обещания: каждый пункт можно проверить в коде.</p>
+          <p class="links"><a href="https://github.com/artogrulx/EXENTION">Посмотреть код</a><a href="privacy.html#ru">Политика конфиденциальности</a></p>
+        </div>
+        <dl>
+        <div><dt>Не просит разрешений</dt><dd>Расширение не видит ваши сайты, вкладки и историю.</dd></div>
+        <div><dt>Не выходит в интернет</dt><dd>Сетевые подключения запрещены политикой безопасности самого расширения.</dd></div>
+        <div><dt>Ничего не собирает</dt><dd>Без аккаунта, рекламы и слежки. Песни хранятся только в вашем браузере.</dd></div>
+        <div><dt>Открытый код</dt><dd>Весь код лежит на GitHub под лицензией GPL-3.0.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap install" id="install">
+      <div>
+        <h2>Установка за минуту</h2>
+        <p class="sub">Для Chrome 116 и новее, Microsoft Edge и других браузеров на Chromium. На русском, азербайджанском и английском.</p>
+        <div class="actions"><a class="btn primary" href="site/EXENTION-Music-Studio.zip" download>Скачать ZIP</a></div>
+      </div>
+      <ol>
+        <li><a href="site/EXENTION-Music-Studio.zip" download>Скачайте ZIP-файл</a> и распакуйте его.</li>
+        <li>Откройте <code>chrome://extensions</code>. В Edge: <code>edge://extensions</code>.</li>
+        <li>Включите <strong>Developer mode</strong> (режим разработчика).</li>
+        <li>Нажмите <strong>Load unpacked</strong> (загрузить распакованное) и выберите папку <code>EXENTION-Music-Studio</code>.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>Открытый код, GPL-3.0</span>
+    <a href="https://github.com/artogrulx/EXENTION">GitHub</a>
+    <a href="https://github.com/artogrulx/EXENTION/issues">Сообщить о проблеме</a>
+    <a href="privacy.html#ru">Политика конфиденциальности</a>
+  </footer>
+</body>
+</html>

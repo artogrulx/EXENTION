@@ -1,7 +1,8 @@
 // Beat maker: a one-bar view of the song that can be edited right in the popup.
-import { INSTRUMENTS, NAMES } from './instruments.js';
+import { INSTRUMENTS } from './instruments.js';
 import { Player, STEPS_PER_BAR, totalSteps } from './engine.js';
 import { IDS, loadSaved } from './song.js';
+import { t, soundName, songName, startI18n } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -66,8 +67,8 @@ const rows = IDS.map((id) => {
   el.className = 'beat-row';
   el.style.setProperty('--track', inst.color);
   el.innerHTML = `
-    <button class="pad"><svg><use href="icons.svg#${id}"/></svg><span>${inst.name}</span></button>
-    <div class="cells" role="group" aria-label="${inst.name} beat-ləri"></div>`;
+    <button class="pad"><svg><use href="icons.svg#${id}"/></svg><span data-t="${id}"></span></button>
+    <div class="cells" role="group"></div>`;
   const pad = el.querySelector('.pad');
   const grid = el.querySelector('.cells');
   pad.addEventListener('click', () => {
@@ -115,14 +116,10 @@ const rows = IDS.map((id) => {
     next.focus();
   });
   $('beats').append(el);
-  return { id, el, pad, cells };
+  return { id, el, pad, grid, cells };
 });
 
 /* ---------- Sound picker ---------- */
-
-const noteName = (pitch) => `${NAMES[pitch % 12]} ${Math.floor(pitch / 12) - 1}`;
-const soundName = (id, pitch) =>
-  id === 'drum' ? INSTRUMENTS.drum.rows.find((r) => r.pitch === pitch).label : noteName(pitch);
 
 function select(id) {
   if (selected === id) return;
@@ -138,11 +135,11 @@ function choose(pitch) {
 }
 
 function renderPicker() {
-  const { rows: all, name, color } = INSTRUMENTS[selected];
+  const { rows: all, color } = INSTRUMENTS[selected];
   const { pitch: chosen } = sound[selected];
   const isDrum = selected === 'drum';
   $('picker').style.setProperty('--track', color);
-  $('picker-name').textContent = name;
+  $('picker-name').textContent = t(selected);
   $('sound-name').textContent = soundName(selected, chosen);
   $('octaves').hidden = isDrum;
   const low = Math.floor(chosen / 12) * 12;
@@ -158,7 +155,7 @@ function renderPicker() {
     key.className = `key ${isDrum ? '' : black ? 'black' : 'white'}`;
     if (black) key.style.left = `${(whites / 7) * 100}%`;
     else whites++;
-    key.textContent = isDrum ? soundName(selected, pitch) : black ? '' : NAMES[pitch % 12];
+    key.textContent = black ? '' : soundName(selected, pitch, { octave: false });
     key.setAttribute('aria-label', soundName(selected, pitch));
     key.setAttribute('aria-pressed', pitch === chosen);
     key.classList.toggle('chosen', pitch === chosen);
@@ -226,16 +223,17 @@ function render() {
   // Hold the view still while beats are being painted.
   if (player.playing && !painting) bar = Math.floor(step / STEPS_PER_BAR);
   const anySolo = IDS.some((id) => song.tracks[id].solo);
-  $('name').textContent = song.name || 'Adsız mahnı';
-  $('bar').textContent = `Xanə ${bar + 1}/${song.bars}`;
+  $('name').textContent = song.name || t('untitled');
+  $('bar').textContent = t('barOf', { bar: bar + 1, bars: song.bars });
   $('prev-bar').disabled = bar === 0;
   $('next-bar').disabled = bar >= song.bars - 1;
   $('undo').disabled = !undoStack.length;
   $('loop-bar').setAttribute('aria-pressed', looping());
   setIcon($('play'), player.playing ? 'stop' : 'play');
-  $('play').setAttribute('aria-label', player.playing ? 'Dayan' : 'Çal');
+  $('play').setAttribute('aria-label', t(player.playing ? 'stop' : 'play'));
 
-  for (const { id, el, pad, cells } of rows) {
+  for (const { id, el, pad, grid, cells } of rows) {
+    grid.setAttribute('aria-label', t('beatsOf', { name: t(id) }));
     const track = song.tracks[id];
     const silent = anySolo ? !track.solo : track.mute;
     el.classList.toggle('silent', silent);
@@ -249,7 +247,7 @@ function render() {
       cell.classList.toggle('now', player.playing && at === step);
       if (cell.title !== text) cell.title = text;
       cell.setAttribute('aria-pressed', here.length > 0);
-      cell.setAttribute('aria-label', `Beat ${i + 1}${text ? `: ${text}` : ''}`);
+      cell.setAttribute('aria-label', `${t('beat', { n: i + 1 })}${text ? `: ${text}` : ''}`);
     });
     pad.classList.toggle('hit', player.playing && !silent && hasBeat(id, step));
   }
@@ -294,5 +292,10 @@ window.addEventListener('storage', (e) => {
 
 // On the website the popup sits in a frame and follows its width.
 document.body.classList.toggle('embedded', window.top !== window);
+startI18n($('languages'), () => {
+  song.name = songName(song.name);
+  renderPicker();
+  render();
+});
 renderPicker();
 render();

@@ -1,7 +1,8 @@
 # EXENTION Music Studio
 
 A Chrome extension (Manifest V3) for making music in the browser with four instruments: **qanun,
-guitar, drums and piano**. The editor is in Azerbaijani.
+guitar, drums and piano**. The interface is in
+Azerbaijani, Russian and English.
 
 - Draw, move, stretch and erase notes for each instrument, with undo and redo.
 - Play the instruments with the computer keyboard and record what you play.
@@ -30,6 +31,7 @@ Needs Chrome 116 or newer, or another Chromium browser such as Edge or Brave.
 | `editor.html`, `editor.css`, `styles.css`, `editor.js` | Music editor |
 | `instruments.js` | Sounds of the four instruments, all synthesized |
 | `engine.js` | Mixer, playback, MP3 and WAV export |
+| `i18n.js` | Text in three languages and the language switch |
 | `song.js` | Song format and the demo song |
 | `popup.html`, `popup.css`, `popup.js` | Beat maker popup, opens the full studio |
 | `icons.svg`, `border.svg` | Icons and the carpet border |
@@ -42,7 +44,7 @@ GitHub Pages serves the `github-pages` branch as the website, so its demo is the
 
 | File | Purpose |
 | --- | --- |
-| `index.html`, `az.html`, `privacy.html` | Pages in English and Azerbaijani |
+| `index.html`, `az.html`, `ru.html`, `privacy.html` | Pages in English, Azerbaijani and Russian |
 | `site/site.js` | Store links: fill in `STORES` to show store buttons |
 | `site/build-zip.sh` | Rebuilds the download. Run it after changing the app |
 

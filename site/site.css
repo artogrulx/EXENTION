@@ -13,7 +13,9 @@ html { scroll-behavior: smooth; }
 .top { display: flex; align-items: center; gap: 28px; padding: 20px 0; }
 .top nav { display: flex; gap: 24px; margin-inline: auto; }
 .top a { text-decoration: none; }
-.top a:hover { text-decoration: underline; }
+.top nav a:hover { text-decoration: underline; }
+.top .languages a { height: 32px; padding: 0 10px; font-size: 13px; }
+.top .languages a:not([aria-current]) { color: var(--muted); }
 .brand { font-size: 19px; font-weight: 750; }
 
 .site h1 { font-size: clamp(40px, 6.2vw, 76px); font-weight: 750; line-height: 1.04; letter-spacing: -.025em; text-wrap: balance; }
@@ -63,8 +65,8 @@ code { padding: 2px 7px; border-radius: 6px; background: var(--raised); font: 50
 .site footer { display: flex; flex-wrap: wrap; gap: 8px 28px; padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
 .site footer span { margin-right: auto; }
 
-.policy { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; padding: 40px 0 90px; }
-.policy h1 { font-size: 36px; margin-bottom: 20px; }
+.policy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 64px; padding: 40px 0 90px; }
+.policy h1 { font-size: 30px; overflow-wrap: anywhere; margin-bottom: 20px; }
 .policy h2 { font-size: 20px; margin: 26px 0 6px; letter-spacing: 0; }
 
 @media (max-width: 960px) {

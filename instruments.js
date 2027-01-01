@@ -1,35 +1,31 @@
 // The four instruments. Every sound is calculated here, so no samples are needed.
 export const RATE = 44100;
 
-export const NAMES = ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'Si♭', 'Si'];
 const BLACK = new Set([1, 3, 6, 8, 10]);
 const pitchRows = (low, high) =>
   Array.from({ length: high - low + 1 }, (_, i) => {
     const pitch = high - i;
     return {
       pitch,
-      label: `${NAMES[pitch % 12]} ${Math.floor(pitch / 12) - 1}`,
       black: BLACK.has(pitch % 12),
     };
   });
 
-const DRUMS = ['Kik', 'Snare', 'Çırtma', 'Hi-hat bağlı', 'Hi-hat açıq', 'Tom alçaq', 'Tom yüksək', 'Ride', 'Crash'];
-
 export const INSTRUMENTS = {
-  qanun: { name: 'Qanun', color: '#f0b03c', rows: pitchRows(45, 88), center: 69, gain: 0.5, pan: -0.25, release: 0.5, room: 0.28 },
-  guitar: { name: 'Gitara', color: '#8fc98b', rows: pitchRows(40, 84), center: 60, gain: 0.6, pan: 0.25, release: 0.3, room: 0.22, strum: 0.018 },
+  qanun: { color: '#f0b03c', rows: pitchRows(45, 88), center: 69, gain: 0.5, pan: -0.25, release: 0.5, room: 0.28 },
+  guitar: { color: '#8fc98b', rows: pitchRows(40, 84), center: 60, gain: 0.6, pan: 0.25, release: 0.3, room: 0.22, strum: 0.018 },
   drum: {
-    name: 'Baraban', color: '#ec6a52', gain: 0.75, pan: 0, release: null, room: 0.08,
-    rows: DRUMS.map((label, pitch) => ({ pitch, label, black: false })).reverse(),
+    color: '#ec6a52', gain: 0.75, pan: 0, release: null, room: 0.08,
+    rows: Array.from({ length: 9 }, (_, i) => ({ pitch: 8 - i, black: false })),
   },
-  piano: { name: 'Piano', color: '#79a8f2', rows: pitchRows(28, 96), center: 64, gain: 0.5, pan: 0, release: 0.18, room: 0.2 },
+  piano: { color: '#79a8f2', rows: pitchRows(28, 96), center: 64, gain: 0.5, pan: 0, release: 0.18, room: 0.2 },
 };
 
 // Qanun tunings: pitch classes played a quarter tone lower, like lowering a mandal.
 export const TUNINGS = {
-  equal: { name: 'Adi (12 yarımton)', lower: [] },
-  rast: { name: 'Rast (Mi, Si ¼ ton aşağı)', lower: [4, 11] },
-  bayati: { name: 'Bayatı (Mi ¼ ton aşağı)', lower: [4] },
+  equal: { lower: [] },
+  rast: { lower: [4, 11] },
+  bayati: { lower: [4] },
 };
 
 const hz = (pitch) => 440 * 2 ** ((pitch - 69) / 12);

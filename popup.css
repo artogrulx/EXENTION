@@ -4,15 +4,17 @@
   .embedded .beat-row { grid-template-columns: 36px 1fr; gap: 4px; }
   .embedded .pad span { display: none; }
   .embedded .cells { gap: 2px; }
-  .embedded #loop-bar { font-size: 0; gap: 0; }
+  .embedded #loop-bar span { display: none; }
 }
 .popup main { padding: 12px 14px 14px; }
 .popup header, .popup footer, .picker-head, .row { display: flex; align-items: center; gap: 8px; }
+.top { display: flex; align-items: center; margin-bottom: 8px; }
+.embedded .top { display: none; } /* The website has its own switch. */
 .popup h1 { font-size: 17px; font-weight: 600; }
-#bar { min-width: 66px; text-align: center; }
+#bar { min-width: 70px; text-align: center; }
 
 .beats { display: grid; gap: 4px; margin: 12px 0; }
-.beat-row { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 8px; padding: 4px 6px 4px 0; border-radius: 10px; }
+.beat-row { display: grid; grid-template-columns: 98px 1fr; align-items: center; gap: 8px; padding: 4px 6px 4px 0; border-radius: 10px; }
 .beat-row.selected { background: var(--surface); }
 .beat-row.silent .cells { opacity: .35; }
 .pad { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--track); font-weight: 600; }
