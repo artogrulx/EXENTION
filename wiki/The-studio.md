@@ -16,6 +16,17 @@ Press **Full studio** in the popup. It works on the same song.
 | Undo, redo | Ctrl+Z, Ctrl+Y |
 | Play or stop | Space |
 
+## On a phone
+
+Open <https://artogrulx.github.io/EXENTION/> in the phone's browser and press **Open the studio in your browser**. Nothing needs to be installed.
+
+- **Tap** an empty place to add a note, and **drag** to look around.
+- Drag a note to move it, or its right edge to change its length. **Eraser** deletes.
+- Each row of buttons scrolls sideways. **More** opens rhythms, metronome, effects and zoom.
+- Tap the keys on the left to hear a note. Tap the numbers at the top to move the playhead.
+
+To keep it at hand, choose **Add to home screen** in the browser's menu. Songs on the phone and the computer are separate: use **Save** and **Open** to move one.
+
 ## Playing with the keyboard
 
 `A S D F G H J K L` are white keys, `W E T Y U O` are black keys, `Z` and `X` change the octave. Press **Record** to keep what you play.

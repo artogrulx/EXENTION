@@ -1,10 +1,10 @@
 .popup { width: 440px; }
-.popup.embedded { width: auto; }
+.popup.fluid { width: auto; }
 @media (max-width: 400px) {
-  .embedded .beat-row { grid-template-columns: 36px 1fr; gap: 4px; }
-  .embedded .pad span { display: none; }
-  .embedded .cells { gap: 2px; }
-  .embedded #loop-bar span, .embedded #copy-bar span { display: none; }
+  .fluid .beat-row { grid-template-columns: 36px 1fr; gap: 4px; }
+  .fluid .pad span { display: none; }
+  .fluid .cells { gap: 2px; }
+  .fluid #loop-bar span, .fluid #copy-bar span { display: none; }
 }
 .popup main { padding: 12px 14px 14px; }
 .popup header, .popup footer, .picker-head, .row { display: flex; align-items: center; gap: 8px; }

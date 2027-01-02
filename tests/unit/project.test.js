@@ -51,7 +51,8 @@ test('the website download contains the current app', () => {
     assert.ok(files.includes(`EXENTION-Music-Studio/${needed}`), `${needed} is not in the ZIP`);
   }
   for (const file of files) {
-    const current = readFileSync(resolve(root, file.replace('EXENTION-Music-Studio/', '')));
+    const current = readFileSync(resolve(root, file.replace('EXENTION-Music-Studio/', '').replace(/^LICENSE\.txt$/, 'LICENSE')));
+    assert.match(file, /\.(css|html|js|json|png|svg|txt|woff2)$/, 'Opera refuses other file types');
     assert.ok(unzip('-p', zip, file).equals(current), `${file} is out of date. Run: npm run build`);
   }
 });

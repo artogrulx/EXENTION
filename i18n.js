@@ -49,6 +49,7 @@ export const TEXT = {
     thanksBeat: 'EXENTION-a klikləyin və beat-ləri basın.',
     thanksSong: '"Tam studiya" düyməsi ilə onları mahnıya çevirin və yükləyin.',
     thanksOpen: 'Studiyanı aç',
+    more: 'Daha çox', hintTouch: 'Toxunun: not əlavə et. Sürüşdürün: ətrafa bax. Notu çəkib yerini, sağ kənarını çəkib uzunluğunu dəyişin.',
   },
   ru: {
     qanun: 'Канун', guitar: 'Гитара', drum: 'Ударные', piano: 'Пианино',
@@ -99,6 +100,7 @@ export const TEXT = {
     thanksBeat: 'Нажмите на EXENTION и поставьте несколько долей.',
     thanksSong: 'Кнопка «Вся студия» превратит их в песню, которую можно скачать.',
     thanksOpen: 'Открыть студию',
+    more: 'Ещё', hintTouch: 'Касание: добавить ноту. Проведите: прокрутка. Тяните ноту, чтобы сдвинуть её, или её правый край, чтобы удлинить.',
   },
   en: {
     qanun: 'Qanun', guitar: 'Guitar', drum: 'Drums', piano: 'Piano',
@@ -147,6 +149,7 @@ export const TEXT = {
     thanksBeat: 'Click EXENTION and press some beats.',
     thanksSong: 'Press Full studio to turn them into a song and download it.',
     thanksOpen: 'Open the studio',
+    more: 'More', hintTouch: 'Tap: add a note. Drag: look around. Drag a note to move it, or its right edge to make it longer.',
   },
 };
 const LANGUAGES = { az: 'Azərbaycanca', ru: 'Русский', en: 'English' };

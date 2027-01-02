@@ -7,7 +7,7 @@ const root = resolve(import.meta.dirname, '..');
 const port = Number(process.argv[2] ?? 8000);
 const types = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.zip': 'application/zip',
+  '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.zip': 'application/zip', '.webmanifest': 'application/manifest+json',
 };
 
 createServer(async (request, response) => {

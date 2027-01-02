@@ -81,6 +81,9 @@ code { padding: 2px 7px; border-radius: 6px; background: var(--raised); font: 50
   .instruments, .facts, .secure dl { grid-template-columns: 1fr; }
   .instruments li { padding-right: 0; }
   .actions .btn { width: 100%; }
+  /* Phones cannot install the ZIP, so the studio comes first there. */
+  .hero .actions a[href^=editor] { order: -1; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .hero .actions a[download] { background: var(--raised); color: var(--text); font-weight: 400; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 

@@ -61,7 +61,8 @@ function showStatus() {
   $('status').textContent = status.key ? t(status.key, status.values) : '';
 }
 
-setStatus('sWelcome');
+const touchScreen = window.matchMedia('(pointer: coarse)').matches;
+setStatus(touchScreen ? 'hintTouch' : 'sWelcome');
 
 /* ---------- Instrument lanes ---------- */
 
@@ -404,25 +405,32 @@ canvas.addEventListener('pointerdown', async (e) => {
     if (!selection.has(hit)) selection = new Set([hit]);
     $('strength').value = hit.v;
     const edge = (hit.s + hit.l - at.step) * stepW;
-    const resize = edge < Math.min(8, (hit.l * stepW) / 3);
+    const resize = edge < Math.min(e.pointerType === 'touch' ? 18 : 8, (hit.l * stepW) / 3);
     drag = { mode: resize ? 'resize' : 'move', before, from: at, last: hit.p, hit, origin: [...selection].map((n) => ({ n, ...n })) };
     preview(hit.p);
   } else {
-    const start = Math.floor(at.step);
-    if (start >= totalSteps(song)) return;
-    const pitches = new Set(INSTRUMENTS[selected].rows.map((r) => r.pitch));
-    const shape = selected === 'drum' ? [0] : $('chord').value.split(',').map(Number);
-    const added = shape.map((i) => at.pitch + i).filter((p) => pitches.has(p)).map((p) => ({
-      s: start, l: selected === 'drum' ? 1 : Math.min(lastLength, totalSteps(song) - start), p, v: Number($('strength').value),
-    }));
-    // Placing a chord over an existing note replaces it instead of doubling it.
-    song.tracks[selected].notes = notes().filter((n) => !added.some((a) => a.p === n.p && a.s === n.s)).concat(added);
-    selection = new Set(added);
-    drag = { mode: 'draw', before, from: at };
-    added.forEach((n) => preview(n.p));
+    // A finger scrolls the notes when it moves, and adds one when it does not.
+    if (e.pointerType === 'touch') drag = { mode: 'pan', before, from: at, left: roll.scrollLeft, top: roll.scrollTop };
+    else if (addNotes(at)) drag = { mode: 'draw', before, from: at };
   }
   draw();
 });
+
+/** Puts a note or chord where the pointer is. Returns false past the end of the song. */
+function addNotes(at) {
+  const start = Math.floor(at.step);
+  if (start >= totalSteps(song)) return false;
+  const pitches = new Set(INSTRUMENTS[selected].rows.map((r) => r.pitch));
+  const shape = selected === 'drum' ? [0] : $('chord').value.split(',').map(Number);
+  const added = shape.map((i) => at.pitch + i).filter((p) => pitches.has(p)).map((p) => ({
+    s: start, l: selected === 'drum' ? 1 : Math.min(lastLength, totalSteps(song) - start), p, v: Number($('strength').value),
+  }));
+  // Placing a chord over an existing note replaces it instead of doubling it.
+  song.tracks[selected].notes = notes().filter((n) => !added.some((a) => a.p === n.p && a.s === n.s)).concat(added);
+  selection = new Set(added);
+  added.forEach((n) => preview(n.p));
+  return true;
+}
 
 canvas.addEventListener('pointermove', (e) => {
   const at = locate(e);
@@ -440,6 +448,12 @@ canvas.addEventListener('pointermove', (e) => {
     return;
   }
   const steps = totalSteps(song);
+  if (drag.mode === 'pan') {
+    const [dx, dy] = [at.cx - drag.from.cx, at.cy - drag.from.cy];
+    drag.moved ||= Math.hypot(dx, dy) > 8;
+    if (drag.moved) roll.scrollTo(drag.left - dx, drag.top - dy);
+    return;
+  }
   if (drag.mode === 'box') {
     drag.to = at;
     const { rows } = INSTRUMENTS[selected];
@@ -478,12 +492,13 @@ canvas.addEventListener('pointermove', (e) => {
   draw();
 });
 
-function endDrag() {
+function endDrag(e) {
   releaseKey('pointer');
   if (!drag) return;
-  const { before, mode } = drag;
+  const { before, mode, moved, from } = drag;
   drag = null;
-  if (!['erase', 'box'].includes(mode) && selected !== 'drum') lastLength = [...selection][0]?.l ?? lastLength;
+  if (mode === 'pan' && !moved && e.type === 'pointerup') addNotes(from);
+  if (['draw', 'move', 'resize'].includes(mode) && selected !== 'drum') lastLength = [...selection][0]?.l ?? lastLength;
   hover = null;
   if (before === JSON.stringify(song)) return refresh();
   remember(before);
@@ -711,6 +726,10 @@ $('record').addEventListener('click', async () => {
   else setStatus(null);
   if (recording && !player.playing) await togglePlay();
   refresh();
+});
+$('more').addEventListener('click', () => {
+  const open = $('extras').classList.toggle('open');
+  $('more').setAttribute('aria-expanded', open);
 });
 $('loop').addEventListener('click', () => {
   player.loop = !player.loop;
