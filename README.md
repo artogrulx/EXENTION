@@ -14,6 +14,7 @@ Azerbaijani, Russian and English.
 - Select, copy, paste and repeat notes.
 - Swing, room and echo, with volume, mute and solo for each instrument.
 - Metronome and tap tempo.
+- Works on phones in the browser, without installing.
 - Play and record with a MIDI keyboard, and open MIDI files.
 - Export to MP3, WAV or MIDI, or save the song as a file to edit later.
 

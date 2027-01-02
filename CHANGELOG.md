@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.4.0
+
+- The studio works on phones: tap to add a note, drag to look around
+- The website's studio can be added to a phone's home screen
+- License files are `.txt`, so Opera accepts the package
+
 ## 5.3.0
 
 - A thank-you page with the first steps opens once after installing

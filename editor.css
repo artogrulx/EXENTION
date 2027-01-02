@@ -1,4 +1,4 @@
-.editor { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.editor { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 14px; }
 .top { justify-content: space-between; }
 .group, .transport, .files { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
@@ -39,4 +39,48 @@
 #canvas:focus-visible { outline-offset: -2px; }
 .editor footer { padding: 5px 14px 7px; border-top: 1px solid var(--line); }
 #status { min-height: 19px; font-weight: 500; }
-@media (max-width: 800px) { .lane-head { width: 230px; } .lane-head input { display: none; } .editor footer .muted { display: none; } }
+
+/* Phones: every row of buttons stays on one line and scrolls sideways, so the notes get the space. */
+#more { display: none; }
+@media (max-width: 800px), (max-height: 500px) {
+  .bar, .transport, .files { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .bar { gap: 8px; padding: 5px 10px; }
+  .bar > *, .bar .group > *, .transport > *, .files > * { flex: none; }
+  #more { display: inline-flex; }
+  #more[aria-expanded=true] { background: var(--text); color: var(--on-accent); }
+  .extras:not(.open) { display: none; }
+  #keys { margin-left: 0; }
+  .lanes { padding: 2px 10px; }
+  .lane, .lane canvas { height: 38px; }
+  .lane-head { width: 222px; gap: 4px; }
+  .lane-head input { display: none; }
+  .bar h1 { min-width: 0; }
+  .editor footer { padding: 4px 10px; }
+  .editor footer .muted { display: none; }
+}
+@media (max-width: 800px) and (min-height: 501px) {
+  .top { flex-wrap: wrap; overflow: visible; }
+  .transport { order: -1; width: 100%; }
+  .bar .song-name { flex: 0 0 112px; min-width: 0; font-size: 16px; }
+  .bar .files { flex: 1; min-width: 0; }
+  #status { white-space: normal; }
+}
+/* A phone held sideways: the instruments become a row of tabs. */
+@media (max-height: 500px) {
+  .editor::before { display: none; }
+  .top { justify-content: start; }
+  .bar .song-name { order: 1; width: 130px; flex: none; }
+  .bar .files { order: 2; }
+  .transport, .files { overflow: visible; }
+  .transport .play { min-height: 34px; }
+  .lanes { grid-template-columns: repeat(4, 1fr); }
+  .lane { height: 32px; }
+  .lane-head { width: 100%; padding: 0; }
+  .lane-head .btn, .lane canvas { display: none; }
+  .lane-name { width: 100%; }
+  .roll { min-height: 90px; }
+}
+@media (pointer: coarse) {
+  .field, .song-name, select.btn { font-size: 16px; } /* Smaller text makes iPhones zoom in. */
+  .editor button { touch-action: manipulation; }
+}

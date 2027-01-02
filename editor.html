@@ -22,6 +22,7 @@
       <label class="inline"><span class="muted" data-t="bars"></span> <input id="bars" class="field num" type="number" min="1" max="64" /></label>
     </div>
     <div class="files">
+      <button id="more" class="btn" aria-expanded="false" aria-controls="extras" data-t="more"></button>
       <div id="languages" class="languages" role="group" data-t-label="language"></div>
       <button id="new" class="btn" data-t="new"></button>
       <button id="open" class="btn" data-t="open"></button>
@@ -32,7 +33,7 @@
     </div>
   </header>
 
-  <div class="bar extras">
+  <div id="extras" class="bar extras">
     <label class="inline"><span class="muted" data-t="rhythm"></span> <select id="rhythm" class="btn"><option value="" data-t="rhythmPick"></option></select></label>
     <div class="group">
       <button id="metronome" class="btn" aria-pressed="false"><svg><use href="icons.svg#metronome"/></svg><span data-t="metronome"></span></button>
