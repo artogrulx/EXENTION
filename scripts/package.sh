@@ -12,8 +12,9 @@ cp "site/$name.zip" dist/
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 unzip -q "dist/$name.zip" -d "$work"
-out="$PWD/dist/$name-store-upload.zip"
+out="$PWD/dist/$name-Edge.zip"
 (cd "$work/$name" && zip -qr "$out" .) # The stores want manifest.json at the top level.
+cp "$out" "dist/$name-Opera.zip"
 if [ -n "$key" ]; then
   browser=$(node --input-type=module -e "import { chromium } from '@playwright/test'; console.log(chromium.executablePath())")
   "$browser" --headless --no-sandbox --user-data-dir="$work/profile" \

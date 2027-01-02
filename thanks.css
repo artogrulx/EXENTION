@@ -1,0 +1,13 @@
+.thanks { min-height: 100vh; display: flex; flex-direction: column; font-size: 17px; line-height: 1.6; }
+.thanks header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; }
+.thanks main { width: min(620px, 100% - 48px); margin: auto; padding: 24px 0 72px; }
+.instruments { display: flex; gap: 22px; margin-bottom: 28px; }
+.instruments svg { width: 54px; height: 54px; }
+.qanun { color: #f0b03c; } .guitar { color: #8fc98b; } .drum { color: #ec6a52; } .piano { color: #79a8f2; }
+.thanks h1 { font-size: clamp(34px, 6vw, 54px); font-weight: 750; line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+.lead { margin: 18px 0 26px; color: #d3d0dc; }
+.thanks ol { margin: 0 0 32px; padding-left: 1.4em; }
+.thanks li { padding: 0 0 12px 6px; }
+.thanks li::marker { font-weight: 700; color: var(--muted); }
+.thanks .btn.primary { min-height: 48px; padding: 0 24px; border-radius: 10px; font-size: 16px; text-decoration: none; }
+.thanks .btn.primary:hover { background: #fff; }

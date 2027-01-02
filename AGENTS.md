@@ -14,6 +14,7 @@ Plain JavaScript modules with no build step. GitHub Pages serves the same files,
 
 - `popup.*` beat maker, `editor.*` studio, `song.js` song format and rhythms, `engine.js` mixer, playback and export, `midi.js` MIDI files and keyboards
 - `instruments.js` sounds, `i18n.js` text in three languages, `vendor/` the MP3 encoder (do not edit)
+- `background.js` only opens `thanks.html` after installing
 - `index.html`, `az.html`, `ru.html`, `privacy.html`, `site/` website
 - `wiki/` is copied to the GitHub wiki by a workflow
 

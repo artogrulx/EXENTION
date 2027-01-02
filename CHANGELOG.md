@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.3.0
+
+- A thank-you page with the first steps opens once after installing
+- The website thanks you after a download and explains how to install, also in Opera
+
 ## 5.2.0
 
 - Open MIDI files: each part goes to the closest of the four instruments

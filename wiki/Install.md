@@ -1,9 +1,9 @@
 # Install
 
-Works in Chrome 116 or newer, Microsoft Edge and other Chromium browsers.
+Works in Chrome 116 or newer, Microsoft Edge, Opera and other Chromium browsers.
 
 1. Download the ZIP from the [website](https://artogrulx.github.io/EXENTION/) and unzip it.
-2. Open `chrome://extensions`, or `edge://extensions` in Edge.
+2. Open `chrome://extensions`, `edge://extensions` in Edge, or `opera://extensions` in Opera.
 3. Turn on **Developer mode**.
 4. Click **Load unpacked** and choose the `EXENTION-Music-Studio` folder. Keep the folder: the browser runs the extension from it.
 
