@@ -12,7 +12,7 @@ Plain JavaScript modules with no build step. GitHub Pages serves the same files,
 
 ## Map
 
-- `popup.*` beat maker, `editor.*` studio, `song.js` song format, `engine.js` mixer, playback and export
+- `popup.*` beat maker, `editor.*` studio, `song.js` song format and rhythms, `engine.js` mixer, playback and export, `midi.js` MIDI files
 - `instruments.js` sounds, `i18n.js` text in three languages, `vendor/` the MP3 encoder (do not edit)
 - `index.html`, `az.html`, `ru.html`, `privacy.html`, `site/` website
 - `wiki/` is copied to the GitHub wiki by a workflow

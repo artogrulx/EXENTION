@@ -4,10 +4,12 @@ import { t, songName } from './i18n.js';
 
 export const IDS = Object.keys(INSTRUMENTS);
 
+export const MAX_BARS = 64;
+
 export function emptySong() {
   const tracks = {};
   for (const id of IDS) tracks[id] = { volume: 0.8, mute: false, solo: false, notes: [] };
-  return { name: t('newSong'), bpm: 100, bars: 8, tuning: 'equal', tracks };
+  return { name: t('newSong'), bpm: 100, bars: 8, tuning: 'equal', swing: 0, room: 0.5, echo: 0, tracks };
 }
 
 const number = (value, min, max, fallback) =>
@@ -19,8 +21,9 @@ export function cleanSong(data) {
   const song = emptySong();
   song.name = songName(String(data.name ?? song.name).slice(0, 80));
   song.bpm = Math.round(number(data.bpm, 40, 240, 100));
-  song.bars = Math.round(number(data.bars, 1, 64, 8));
+  song.bars = Math.round(number(data.bars, 1, MAX_BARS, 8));
   if (Object.hasOwn(TUNINGS, data.tuning)) song.tuning = data.tuning;
+  for (const key of ['swing', 'room', 'echo']) song[key] = number(data[key], 0, 1, song[key]);
   for (const id of IDS) {
     const from = data.tracks[id] ?? {};
     const pitches = new Set(INSTRUMENTS[id].rows.map((r) => r.pitch));
@@ -34,6 +37,26 @@ export function cleanSong(data) {
     };
   }
   return song;
+}
+
+/** One bar of each rhythm: the steps of every drum sound. 0 kick, 1 snare, 2 clap, 3 and 4 hats, 5 and 6 toms. */
+export const RHYTHMS = {
+  pop: { 0: [0, 6, 8], 1: [4, 12], 3: [0, 2, 4, 6, 8, 10, 12, 14] },
+  rock: { 0: [0, 8, 10], 1: [4, 12], 3: [0, 2, 4, 6, 8, 10, 12], 4: [14] },
+  dance: { 0: [0, 4, 8, 12], 2: [4, 12], 4: [2, 6, 10, 14] },
+  hiphop: { 0: [0, 7, 10], 1: [4, 12], 3: [0, 2, 4, 6, 8, 10, 12, 14, 15] },
+  reggae: { 0: [8], 1: [8], 3: [2, 6, 10, 14] },
+  // Traditional patterns: kick and low tom are the deep "dum", high tom the bright "tek".
+  maqsum: { 0: [0, 8], 5: [0, 8], 6: [2, 6, 12], 3: [4, 10, 14] },
+  baladi: { 0: [0, 2, 8], 5: [0, 2, 8], 6: [6, 12], 3: [4, 10, 14] },
+  saidi: { 0: [0, 6, 8], 5: [0, 6, 8], 6: [2, 12], 3: [4, 10, 14] },
+};
+
+/** Replaces the drums with a rhythm, in every bar. */
+export function fillRhythm(song, rhythm) {
+  song.tracks.drum.notes = Array.from({ length: song.bars }, (_, bar) =>
+    Object.entries(RHYTHMS[rhythm]).flatMap(([p, steps]) =>
+      steps.map((s) => ({ s: bar * 16 + s, l: 1, p: Number(p), v: p === '3' ? 0.5 : s % 8 ? 0.75 : 0.9 })))).flat();
 }
 
 /** A short original piece in Re hicaz that uses all four instruments. */

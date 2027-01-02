@@ -7,7 +7,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/$name"
 cp -R manifest.json popup.html popup.css popup.js editor.html editor.css editor.js \
-  styles.css engine.js instruments.js song.js i18n.js icons.svg border.svg images-*.png \
+  styles.css engine.js instruments.js song.js midi.js i18n.js icons.svg border.svg images-*.png \
   fonts vendor LICENSE "$work/$name/"
 rm -f "site/$name.zip"
 out="$PWD/site/$name.zip"

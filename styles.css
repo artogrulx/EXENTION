@@ -43,6 +43,7 @@ input[type=range] { accent-color: var(--accent); width: 100%; margin: 0; }
 .btn.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .btn.primary:hover:enabled { background: #fff; }
 select.btn { padding-right: 6px; }
+.field { width: 58px; height: 34px; padding: 0 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 
 /* Language switch, shared by the popup, the studio and the website. */
 .languages { display: inline-flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--surface); }

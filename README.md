@@ -10,8 +10,11 @@ Azerbaijani, Russian and English.
 - Draw, move, stretch and erase notes for each instrument, with undo and redo.
 - Play the instruments with the computer keyboard and record what you play.
 - Quarter-tone tunings (Rast, Bayatı) for the qanun, and one-click chords.
-- Volume, mute and solo for each instrument.
-- Export to MP3 or WAV, or save the song as a file to edit later.
+- Ready rhythms, from Pop and Hip-hop to Maqsum, Baladi and Saidi.
+- Select, copy, paste and repeat notes.
+- Swing, room and echo, with volume, mute and solo for each instrument.
+- Metronome and tap tempo.
+- Export to MP3, WAV or MIDI, or save the song as a file to edit later.
 
 Website and live demo: <https://artogrulx.github.io/EXENTION/>
 
@@ -34,8 +37,9 @@ Needs Chrome 116 or newer, or another Chromium browser such as Edge or Brave.
 | `editor.html`, `editor.css`, `styles.css`, `editor.js` | Music editor |
 | `instruments.js` | Sounds of the four instruments, all synthesized |
 | `engine.js` | Mixer, playback, MP3 and WAV export |
+| `midi.js` | MIDI export |
 | `i18n.js` | Text in three languages and the language switch |
-| `song.js` | Song format and the demo song |
+| `song.js` | Song format, rhythms and the demo song |
 | `popup.html`, `popup.css`, `popup.js` | Beat maker popup, opens the full studio |
 | `icons.svg`, `border.svg` | Icons and the carpet border |
 | `fonts/` | [Geologica](https://fonts.google.com/specimen/Geologica), SIL Open Font License |

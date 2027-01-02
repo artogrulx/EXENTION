@@ -1,6 +1,6 @@
 {
   "name": "exention-music-studio",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "private": true,
   "description": "Development tools for EXENTION. The extension itself has no dependencies to install.",
   "license": "GPL-3.0-only",

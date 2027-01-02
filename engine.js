@@ -1,5 +1,5 @@
 // Mixing, live playback and export. A song looks like this:
-// { name, bpm, bars, tuning, tracks: { qanun: { volume, mute, solo, notes: [{ s, l, p, v }] }, ... } }
+// { name, bpm, bars, tuning, swing, room, echo, tracks: { qanun: { volume, mute, solo, notes: [{ s, l, p, v }] }, ... } }
 // s = start step, l = length in steps, p = pitch, v = strength. One bar is 16 steps.
 import { INSTRUMENTS, RATE, noteBuffer } from './instruments.js';
 import { Mp3Encoder } from './vendor/lamejs.js';
@@ -7,6 +7,12 @@ import { Mp3Encoder } from './vendor/lamejs.js';
 export const STEPS_PER_BAR = 16;
 export const totalSteps = (song) => song.bars * STEPS_PER_BAR;
 export const stepSeconds = (song) => 60 / song.bpm / 4;
+/** How late a step is played, in steps: swing delays every second one. */
+export const swingDelay = (song, step) => (step % 2 ? song.swing * 0.5 : 0);
+export function audible(song, id) {
+  const anySolo = Object.values(song.tracks).some((t) => t.solo);
+  return anySolo ? song.tracks[id].solo : !song.tracks[id].mute;
+}
 
 function roomImpulse() {
   const length = Math.round(RATE * 1.4);
@@ -23,14 +29,19 @@ function roomImpulse() {
 }
 let impulse;
 
-/** Builds the mixer: one channel per instrument, shared room, safety limiter. */
+/** Builds the mixer: one channel per instrument, shared room and echo, safety limiter. */
 function createMixer(ctx) {
   const limiter = new DynamicsCompressorNode(ctx, { threshold: -6, knee: 4, ratio: 12, attack: 0.003, release: 0.15 });
   const master = new GainNode(ctx, { gain: 0.8 });
   master.connect(limiter).connect(ctx.destination);
   impulse ??= roomImpulse();
   const room = new ConvolverNode(ctx, { buffer: impulse });
-  room.connect(master);
+  const roomLevel = new GainNode(ctx, { gain: 0 });
+  room.connect(roomLevel).connect(master);
+  const echo = new DelayNode(ctx, { maxDelayTime: 2, delayTime: 0.4 });
+  const echoLevel = new GainNode(ctx, { gain: 0 });
+  echo.connect(new GainNode(ctx, { gain: 0.38 })).connect(echo);
+  echo.connect(echoLevel).connect(master);
 
   const channels = {};
   for (const [id, inst] of Object.entries(INSTRUMENTS)) {
@@ -38,16 +49,17 @@ function createMixer(ctx) {
     const pan = new StereoPannerNode(ctx, { pan: inst.pan });
     input.connect(pan).connect(master);
     pan.connect(new GainNode(ctx, { gain: inst.room })).connect(room);
+    if (id !== 'drum') pan.connect(echo); // Echoing drums would blur the beat.
     channels[id] = input;
   }
   return {
     channels,
     applyLevels(song) {
-      const anySolo = Object.values(song.tracks).some((t) => t.solo);
-      for (const [id, track] of Object.entries(song.tracks)) {
-        const on = anySolo ? track.solo : !track.mute;
-        channels[id].gain.setTargetAtTime(on ? track.volume : 0, ctx.currentTime, 0.01);
-      }
+      const set = (param, value) => param.setTargetAtTime(value, ctx.currentTime, 0.01);
+      for (const [id, track] of Object.entries(song.tracks)) set(channels[id].gain, audible(song, id) ? track.volume : 0);
+      set(roomLevel.gain, song.room * 2);
+      set(echoLevel.gain, song.echo * 0.7);
+      set(echo.delayTime, 3 * stepSeconds(song)); // In time with the song.
     },
   };
 }
@@ -68,8 +80,21 @@ function playNote(ctx, output, id, { pitch, strength, tuning, when, length }) {
   return { source, stop };
 }
 
+/** A short click for the metronome, higher on the first beat of a bar. */
+function playClick(ctx, step, when) {
+  const source = new OscillatorNode(ctx, { frequency: step % STEPS_PER_BAR ? 1100 : 1650 });
+  const gain = new GainNode(ctx, { gain: 0 });
+  gain.gain.setValueAtTime(0.35, when);
+  gain.gain.exponentialRampToValueAtTime(0.001, when + 0.05);
+  source.connect(gain).connect(ctx.destination);
+  source.start(when);
+  source.stop(when + 0.06);
+  return { source };
+}
+
 /** Starts every note of one step; notes of a guitar chord are strummed. */
-function playStep(ctx, mixer, song, step, when, onVoice) {
+function playStep(ctx, mixer, song, step, time, onVoice) {
+  const when = time + swingDelay(song, step) * stepSeconds(song);
   for (const [id, track] of Object.entries(song.tracks)) {
     const notes = track.notes.filter((n) => n.s === step).sort((a, b) => a.p - b.p);
     notes.forEach((n, i) => {
@@ -88,6 +113,7 @@ export class Player {
     this.onEnd = onEnd;
     this.playing = false;
     this.loop = true;
+    this.metronome = false; // Only heard live, never exported.
     this.start = 0; // Step where playback begins.
     this.range = null; // Optional [from, to) steps to stay within.
     this.voices = new Set();
@@ -151,6 +177,7 @@ export class Player {
         this.step = from;
       }
       playStep(this.ctx, this.mixer, song, this.step, this.nextTime, (v) => this.track(v));
+      if (this.metronome && this.step % 4 === 0) this.track(playClick(this.ctx, this.step, this.nextTime));
       this.marks.push({ step: this.step, time: this.nextTime });
       if (this.marks.length > 64) this.marks.shift();
       this.nextTime += stepSeconds(song);
@@ -194,7 +221,7 @@ export class Player {
 
 /** Renders the whole song to a stereo AudioBuffer. */
 export async function renderSong(song) {
-  const duration = totalSteps(song) * stepSeconds(song) + 2.5;
+  const duration = totalSteps(song) * stepSeconds(song) + 2.5 + song.echo * 3; // Lets the last notes and echoes fade.
   const ctx = new OfflineAudioContext(2, Math.ceil(duration * RATE), RATE);
   const mixer = createMixer(ctx);
   mixer.applyLevels(song);
