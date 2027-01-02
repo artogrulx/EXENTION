@@ -316,7 +316,7 @@ $('studio').addEventListener('click', async () => {
     .find((c) => c.documentUrl === url);
   if (open) {
     await chrome.tabs.update(open.tabId, { active: true });
-    await chrome.windows.update(open.windowId, { focused: true });
+    await chrome.windows?.update(open.windowId, { focused: true }); // Phones have no windows.
   } else {
     await chrome.tabs.create({ url });
   }
@@ -332,8 +332,10 @@ window.addEventListener('storage', (e) => {
   goToBar(bar);
 });
 
-// On the website the popup sits in a frame and follows its width.
-document.body.classList.toggle('embedded', window.top !== window);
+// On the website the popup sits in a frame. There and on phones it follows the width it gets.
+const embedded = window.top !== window;
+document.body.classList.toggle('embedded', embedded);
+document.body.classList.toggle('fluid', embedded || screen.width <= 600);
 startI18n($('languages'), () => {
   song.name = songName(song.name);
   renderPicker();
