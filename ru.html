@@ -34,7 +34,7 @@
     <section class="wrap hero">
       <div class="pitch">
         <h1>Битмейкер, в котором есть канун</h1>
-        <p class="lead">Собирайте биты на четырёх инструментах, превращайте их в песню в студии и скачивайте в MP3. Бесплатное расширение для Chrome и Edge.</p>
+        <p class="lead">Собирайте биты на четырёх инструментах, превращайте их в песню в студии и скачивайте в MP3. Бесплатное расширение для Chrome, Edge и Opera.</p>
         <div class="actions">
           <a class="btn primary" href="site/EXENTION-Music-Studio.zip" download>Скачать ZIP</a>
           <a class="btn" href="editor.html?lang=ru">Открыть студию в браузере</a>
@@ -110,17 +110,23 @@
     <section class="wrap install" id="install">
       <div>
         <h2>Установка за минуту</h2>
-        <p class="sub">Для Chrome 116 и новее, Microsoft Edge и других браузеров на Chromium. На русском, азербайджанском и английском.</p>
+        <p class="sub">Для Chrome 116 и новее, Microsoft Edge, Opera и других браузеров на Chromium. На русском, азербайджанском и английском.</p>
         <div class="actions"><a class="btn primary" href="site/EXENTION-Music-Studio.zip" download>Скачать ZIP</a></div>
       </div>
       <ol>
         <li><a href="site/EXENTION-Music-Studio.zip" download>Скачайте ZIP-файл</a> и распакуйте его.</li>
-        <li>Откройте <code>chrome://extensions</code>. В Edge: <code>edge://extensions</code>.</li>
+        <li>Откройте <code>chrome://extensions</code>. В Edge: <code>edge://extensions</code>. В Opera: <code>opera://extensions</code>.</li>
         <li>Включите <strong>Developer mode</strong> (режим разработчика).</li>
         <li>Нажмите <strong>Load unpacked</strong> (загрузить распакованное) и выберите папку <code>EXENTION-Music-Studio</code>.</li>
       </ol>
     </section>
   </main>
+
+  <dialog id="thanks" class="thanks" aria-labelledby="thanks-title">
+    <h2 id="thanks-title">Спасибо, что скачали EXENTION</h2>
+    <p>Загрузка началась. Установка занимает четыре коротких шага и около минуты.</p>
+    <div class="actions"><a class="btn primary" href="#install">Как установить</a><button class="btn">Закрыть</button></div>
+  </dialog>
 
   <footer class="wrap">
     <span>Открытый код, GPL-3.0</span>

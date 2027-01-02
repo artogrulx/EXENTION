@@ -83,3 +83,9 @@ code { padding: 2px 7px; border-radius: 6px; background: var(--raised); font: 50
   .actions .btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.thanks { width: min(520px, 100% - 40px); padding: 0 32px 32px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: 0 24px 80px #000a; }
+.thanks::before { content: ''; display: block; height: 20px; margin: 0 -32px 28px; background: var(--bg) url(../border.svg) repeat-x center / 192px 20px; }
+.thanks::backdrop { background: #0d0e17c0; }
+.thanks h2 { font-size: 30px; }
+.thanks p { margin: 14px 0 24px; color: #d3d0dc; }

@@ -17,6 +17,14 @@ for (const [lang, path] of [['en', './'], ['az', 'az.html'], ['ru', 'ru.html']])
       await expect(page.locator('.listen').first()).toHaveAttribute('aria-pressed', 'true');
       const [download] = await Promise.all([page.waitForEvent('download'), page.locator('a[download]').first().click()]);
       expect(download.suggestedFilename()).toBe('EXENTION-Music-Studio.zip');
+      const thanks = page.locator('#thanks');
+      await expect(thanks).toBeVisible();
+      await thanks.locator('a').click();
+      await expect(thanks).toBeHidden();
+      await expect(page.locator('.install')).toBeInViewport();
+      await page.locator('.install ol a[download]').click();
+      await thanks.locator('button').click();
+      await expect(thanks).toBeHidden();
       expect(problems).toEqual([]);
     });
   }

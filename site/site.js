@@ -3,6 +3,7 @@
 const STORES = {
   'Microsoft Edge Add-ons': '',
   'Chrome Web Store': '',
+  'Opera add-ons': '',
 };
 
 import { Player } from '../engine.js';
@@ -22,6 +23,14 @@ for (const [name, url] of Object.entries(STORES)) {
     actions.prepend(link);
   }
 }
+
+/* A thank-you with the next step, after every download. */
+const thanks = document.getElementById('thanks');
+for (const link of document.querySelectorAll('a[download]')) {
+  link.addEventListener('click', () => thanks.showModal());
+}
+// Both buttons close it; the first is also a link to the instructions.
+for (const button of thanks.querySelectorAll('.btn')) button.addEventListener('click', () => thanks.close());
 
 /* "Listen" buttons: the demo song with one instrument at a time. */
 const song = demoSong();

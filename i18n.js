@@ -43,6 +43,12 @@ export const TEXT = {
     sKeysOff: 'MIDI klaviatura söndürüldü.',
     sOpenedMidi: 'Açıldı: {name}. Hər partiya dörd alətdən ən yaxınına keçdi.',
     sCut: 'Açıldı: {name}. Çox uzun idi, ona görə yalnız ilk 64 xanə götürüldü.',
+    thanksTitle: 'EXENTION-u quraşdırdığınız üçün təşəkkür edirik',
+    thanksLead: 'Artıq brauzerinizdə qanun, gitara, baraban və piano var. Belə başlayın:',
+    thanksPin: 'Ünvan sətrinin yanındakı extension ikonuna klikləyin və EXENTION-u sancın ki, həmişə görünsün.',
+    thanksBeat: 'EXENTION-a klikləyin və beat-ləri basın.',
+    thanksSong: '"Tam studiya" düyməsi ilə onları mahnıya çevirin və yükləyin.',
+    thanksOpen: 'Studiyanı aç',
   },
   ru: {
     qanun: 'Канун', guitar: 'Гитара', drum: 'Ударные', piano: 'Пианино',
@@ -87,6 +93,12 @@ export const TEXT = {
     sKeysOff: 'MIDI-клавиатура выключена.',
     sOpenedMidi: 'Открыто: {name}. Каждая партия попала на самый близкий из четырёх инструментов.',
     sCut: 'Открыто: {name}. Файл слишком длинный, поэтому взяты только первые 64 такта.',
+    thanksTitle: 'Спасибо, что установили EXENTION',
+    thanksLead: 'Теперь в вашем браузере есть канун, гитара, ударные и пианино. Начните так:',
+    thanksPin: 'Нажмите значок расширений рядом с адресной строкой и закрепите EXENTION, чтобы он всегда был под рукой.',
+    thanksBeat: 'Нажмите на EXENTION и поставьте несколько долей.',
+    thanksSong: 'Кнопка «Вся студия» превратит их в песню, которую можно скачать.',
+    thanksOpen: 'Открыть студию',
   },
   en: {
     qanun: 'Qanun', guitar: 'Guitar', drum: 'Drums', piano: 'Piano',
@@ -129,6 +141,12 @@ export const TEXT = {
     sKeysOff: 'MIDI keyboard turned off.',
     sOpenedMidi: 'Opened: {name}. Each part went to the closest of the four instruments.',
     sCut: 'Opened: {name}. It was too long, so only the first 64 bars are here.',
+    thanksTitle: 'Thank you for installing EXENTION',
+    thanksLead: 'You now have a qanun, a guitar, drums and a piano in your browser. Here is how to start:',
+    thanksPin: 'Click the extensions icon next to the address bar and pin EXENTION, so it is always there.',
+    thanksBeat: 'Click EXENTION and press some beats.',
+    thanksSong: 'Press Full studio to turn them into a song and download it.',
+    thanksOpen: 'Open the studio',
   },
 };
 const LANGUAGES = { az: 'Azərbaycanca', ru: 'Русский', en: 'English' };

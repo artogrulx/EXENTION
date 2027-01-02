@@ -26,7 +26,7 @@ test('every language has the same texts and placeholders', () => {
 });
 
 test('every text used by the app exists', () => {
-  const source = ['popup.html', 'popup.js', 'editor.html', 'editor.js', 'song.js'].map(read).join('\n');
+  const source = ['popup.html', 'popup.js', 'editor.html', 'editor.js', 'song.js', 'thanks.html'].map(read).join('\n');
   const used = source.matchAll(/data-t(?:-label|-title)?="(\w+)"|\bt\('(\w+)'|setStatus\('(\w+)'/g);
   for (const [, a, b, c] of used) assert.ok((a ?? b ?? c) in TEXT.en, `Unknown text: ${a ?? b ?? c}`);
 });
@@ -47,7 +47,7 @@ test('the website download contains the current app', () => {
   const zip = resolve(root, 'site/EXENTION-Music-Studio.zip');
   const unzip = (...args) => execFileSync('unzip', args, { maxBuffer: 1e8 });
   const files = unzip('-Z1', zip).toString().trim().split('\n').filter((f) => !f.endsWith('/'));
-  for (const needed of ['manifest.json', 'popup.html', 'editor.html', 'i18n.js', 'midi.js', 'vendor/lamejs.js']) {
+  for (const needed of ['manifest.json', 'popup.html', 'editor.html', 'i18n.js', 'midi.js', 'background.js', 'thanks.html', 'thanks.css', 'thanks.js', 'vendor/lamejs.js']) {
     assert.ok(files.includes(`EXENTION-Music-Studio/${needed}`), `${needed} is not in the ZIP`);
   }
   for (const file of files) {
