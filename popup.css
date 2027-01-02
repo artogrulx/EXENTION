@@ -4,7 +4,7 @@
   .embedded .beat-row { grid-template-columns: 36px 1fr; gap: 4px; }
   .embedded .pad span { display: none; }
   .embedded .cells { gap: 2px; }
-  .embedded #loop-bar span { display: none; }
+  .embedded #loop-bar span, .embedded #copy-bar span { display: none; }
 }
 .popup main { padding: 12px 14px 14px; }
 .popup header, .popup footer, .picker-head, .row { display: flex; align-items: center; gap: 8px; }
@@ -44,7 +44,9 @@
 .kit .key { align-items: center; height: 20px; padding: 0 4px; border-radius: 5px; background: var(--raised); color: var(--text); font-size: 12px; }
 .kit .key.chosen { background: var(--track); color: var(--on-accent); }
 
-.popup footer { margin-top: 12px; }
+.extras { margin-top: 10px; }
+
+.popup footer { margin-top: 10px; }
 .play { display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
 .play:hover { background: #fff; }
 .play svg { width: 22px; height: 22px; }

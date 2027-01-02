@@ -1,7 +1,7 @@
 // Beat maker: a one-bar view of the song that can be edited right in the popup.
 import { INSTRUMENTS } from './instruments.js';
 import { Player, STEPS_PER_BAR, totalSteps } from './engine.js';
-import { IDS, loadSaved } from './song.js';
+import { IDS, MAX_BARS, RHYTHMS, fillRhythm, loadSaved } from './song.js';
 import { t, soundName, songName, startI18n } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
@@ -24,6 +24,7 @@ const hear = (id, pitch) => player.touch(id, pitch, strengthOf(id), 0.35);
 /* ---------- Editing ---------- */
 
 function save() {
+  player.applyLevels();
   localStorage.setItem('song', JSON.stringify(song)); // An open studio picks this up by itself.
   render();
 }
@@ -200,6 +201,7 @@ async function togglePlay() {
 }
 $('play').addEventListener('click', togglePlay);
 document.addEventListener('keydown', (e) => {
+  if (e.target.matches('input, select')) return;
   if (e.code === 'Space' && !e.target.matches('button')) {
     e.preventDefault();
     togglePlay();
@@ -212,9 +214,47 @@ document.addEventListener('keydown', (e) => {
 function undo() {
   if (!undoStack.length) return;
   song = JSON.parse(undoStack.pop());
+  bar = Math.min(bar, song.bars - 1); // Undoing a copied bar can make the song shorter.
   save();
 }
 $('undo').addEventListener('click', undo);
+
+/* ---------- Rhythm, tempo and copying a bar ---------- */
+
+/** Changes the song in a way that Undo can take back. */
+function edit(change) {
+  undoStack.push(JSON.stringify(song));
+  change();
+  save();
+}
+
+for (const id of Object.keys(RHYTHMS)) {
+  const option = new Option('', id);
+  option.dataset.t = id;
+  $('rhythm').append(option);
+}
+$('rhythm').addEventListener('change', () => {
+  const rhythm = $('rhythm').value;
+  $('rhythm').value = '';
+  edit(() => fillRhythm(song, rhythm));
+});
+$('bpm').addEventListener('change', () => {
+  const bpm = Math.round(clamp(Number($('bpm').value) || song.bpm, 40, 240));
+  $('bpm').value = bpm;
+  if (bpm !== song.bpm) edit(() => { song.bpm = bpm; });
+});
+$('copy-bar').addEventListener('click', () => {
+  const from = bar * STEPS_PER_BAR;
+  const to = from + STEPS_PER_BAR;
+  edit(() => {
+    song.bars = Math.max(song.bars, bar + 2);
+    for (const track of Object.values(song.tracks)) {
+      const copies = track.notes.filter((n) => n.s >= from && n.s < to).map((n) => ({ ...n, s: n.s + STEPS_PER_BAR }));
+      track.notes = track.notes.filter((n) => n.s < to || n.s >= to + STEPS_PER_BAR).concat(copies);
+    }
+  });
+  goToBar(bar + 1);
+});
 
 /* ---------- Drawing ---------- */
 
@@ -228,6 +268,8 @@ function render() {
   $('prev-bar').disabled = bar === 0;
   $('next-bar').disabled = bar >= song.bars - 1;
   $('undo').disabled = !undoStack.length;
+  $('copy-bar').disabled = bar >= MAX_BARS - 1;
+  if (document.activeElement !== $('bpm')) $('bpm').value = song.bpm;
   $('loop-bar').setAttribute('aria-pressed', looping());
   setIcon($('play'), player.playing ? 'stop' : 'play');
   $('play').setAttribute('aria-label', t(player.playing ? 'stop' : 'play'));

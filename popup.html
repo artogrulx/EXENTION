@@ -32,6 +32,12 @@
       <div id="sounds"></div>
     </section>
 
+    <div class="row extras">
+      <select id="rhythm" class="btn grow" data-t-label="rhythm"><option value="" data-t="rhythm"></option></select>
+      <button id="copy-bar" class="btn" data-t-title="copyBarTip"><svg><use href="icons.svg#copy"/></svg><span data-t="copyBar"></span></button>
+      <label class="row"><span class="muted" data-t="tempo"></span><input id="bpm" class="field num" type="number" min="40" max="240" /></label>
+    </div>
+
     <footer>
       <button id="play" class="play"><svg><use href="icons.svg#play"/></svg></button>
       <button id="loop-bar" class="btn" aria-pressed="false" data-t-title="thisBarTip"><svg><use href="icons.svg#loop"/></svg><span data-t="thisBar"></span></button>

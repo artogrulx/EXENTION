@@ -12,14 +12,14 @@ Plain JavaScript modules with no build step. GitHub Pages serves the same files,
 
 ## Map
 
-- `popup.*` beat maker, `editor.*` studio, `song.js` song format, `engine.js` mixer, playback and export
+- `popup.*` beat maker, `editor.*` studio, `song.js` song format and rhythms, `engine.js` mixer, playback and export, `midi.js` MIDI files and keyboards
 - `instruments.js` sounds, `i18n.js` text in three languages, `vendor/` the MP3 encoder (do not edit)
 - `index.html`, `az.html`, `ru.html`, `privacy.html`, `site/` website
 - `wiki/` is copied to the GitHub wiki by a workflow
 
 ## Rules
 
-- No permissions, network access, tracking or remote code. The website promises this and a test checks it.
+- No extension permissions, network access, tracking or remote code. The website promises this and a test checks it.
 - All interface text goes through `i18n.js`, in all three languages.
 - The popup and the studio share one song in `localStorage` and follow each other's changes.
 - To release: set the version in `manifest.json` and `package.json`, add a section to `CHANGELOG.md`, run
