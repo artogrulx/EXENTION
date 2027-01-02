@@ -29,7 +29,7 @@ stay in your browser.
 3. Click **Load unpacked** and choose the folder that contains `manifest.json`.
 4. Click the extension icon to make beats, then **Tam studiya** for the full studio.
 
-Needs Chrome 116 or newer, or another Chromium browser such as Edge or Brave.
+Needs Chrome 116 or newer, or another Chromium browser such as Edge, Opera or Brave.
 
 ## Files
 
@@ -42,6 +42,7 @@ Needs Chrome 116 or newer, or another Chromium browser such as Edge or Brave.
 | `i18n.js` | Text in three languages and the language switch |
 | `song.js` | Song format, rhythms and the demo song |
 | `popup.html`, `popup.css`, `popup.js` | Beat maker popup, opens the full studio |
+| `background.js`, `thanks.html`, `thanks.css`, `thanks.js` | Thank-you page, opened once after installing |
 | `icons.svg`, `border.svg` | Icons and the carpet border |
 | `fonts/` | [Geologica](https://fonts.google.com/specimen/Geologica), SIL Open Font License |
 | `vendor/lamejs.js` | MP3 encoder ([lamejs](https://www.npmjs.com/package/@breezystack/lamejs), LGPL-3.0) |
