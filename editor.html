@@ -26,11 +26,25 @@
       <button id="new" class="btn" data-t="new"></button>
       <button id="open" class="btn" data-t="open"></button>
       <button id="save" class="btn" data-t="save"></button>
-      <input id="file" type="file" accept=".json,application/json" hidden />
+      <input id="file" type="file" accept=".json,.mid,.midi,application/json,audio/midi" hidden />
       <button id="wav" class="btn" data-t-label="getWav" data-t-title="getWav"><svg><use href="icons.svg#download"/></svg>WAV</button>
       <button id="mp3" class="btn primary" data-t-label="getMp3" data-t-title="getMp3"><svg><use href="icons.svg#download"/></svg>MP3</button>
     </div>
   </header>
+
+  <div class="bar extras">
+    <label class="inline"><span class="muted" data-t="rhythm"></span> <select id="rhythm" class="btn"><option value="" data-t="rhythmPick"></option></select></label>
+    <div class="group">
+      <button id="metronome" class="btn" aria-pressed="false"><svg><use href="icons.svg#metronome"/></svg><span data-t="metronome"></span></button>
+      <button id="tap" class="btn" data-t="tap" data-t-title="tapTip"></button>
+    </div>
+    <label class="inline"><span class="muted" data-t="swing"></span> <input id="swing" type="range" min="0" max="1" step="0.05" /></label>
+    <label class="inline"><span class="muted" data-t="room"></span> <input id="room" type="range" min="0" max="1" step="0.05" /></label>
+    <label class="inline"><span class="muted" data-t="echo"></span> <input id="echo" type="range" min="0" max="1" step="0.05" /></label>
+    <label class="inline"><span class="muted" data-t="zoom"></span> <input id="zoom" type="range" min="10" max="48" value="24" /></label>
+    <button id="keys" class="btn" aria-pressed="false" data-t-title="keysTip"><svg><use href="icons.svg#piano"/></svg><span data-t="keys"></span></button>
+    <button id="midi" class="btn" data-t-label="getMidi" data-t-title="getMidi"><svg><use href="icons.svg#download"/></svg>MIDI</button>
+  </div>
 
   <section id="tracks" class="lanes" data-t-label="instruments"></section>
 
@@ -38,7 +52,13 @@
     <h1 id="current"></h1>
     <div class="group">
       <button id="pen" class="btn" aria-pressed="true"><svg><use href="icons.svg#pen"/></svg><span data-t="pen"></span></button>
+      <button id="select" class="btn" aria-pressed="false"><svg><use href="icons.svg#select"/></svg><span data-t="select"></span></button>
       <button id="eraser" class="btn" aria-pressed="false"><svg><use href="icons.svg#eraser"/></svg><span data-t="eraser"></span></button>
+    </div>
+    <div class="group">
+      <button id="copy" class="btn icon" data-t-label="copy" data-t-title="copyTip"><svg><use href="icons.svg#copy"/></svg></button>
+      <button id="paste" class="btn icon" data-t-label="paste" data-t-title="pasteTip"><svg><use href="icons.svg#paste"/></svg></button>
+      <button id="duplicate" class="btn icon" data-t-label="duplicate" data-t-title="duplicateTip"><svg><use href="icons.svg#duplicate"/></svg></button>
     </div>
     <div class="group">
       <button id="undo" class="btn icon" data-t-label="undo" data-t-title="undo"><svg><use href="icons.svg#undo"/></svg></button>
@@ -51,11 +71,14 @@
         <option value="0,4,7" data-t="major"></option>
         <option value="0,3,7" data-t="minor"></option>
         <option value="0,4,7,10" data-t="seventh"></option>
+        <option value="0,3,7,10" data-t="minor7"></option>
+        <option value="0,4,7,11" data-t="major7"></option>
+        <option value="0,5,7" data-t="sus4"></option>
+        <option value="0,3,6" data-t="dim"></option>
       </select>
     </label>
     <label class="inline" id="tuning-box"><span class="muted" data-t="tuning"></span> <select id="tuning" class="btn"></select></label>
     <label class="inline"><span class="muted" data-t="strength"></span> <input id="strength" type="range" min="0.1" max="1" step="0.05" value="0.8" /></label>
-    <label class="inline"><span class="muted" data-t="zoom"></span> <input id="zoom" type="range" min="10" max="48" value="24" /></label>
   </div>
 
   <div id="roll" class="roll"><div id="space"><canvas id="canvas" tabindex="0" data-t-label="editor"></canvas></div></div>

@@ -26,7 +26,7 @@ html { scroll-behavior: smooth; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .hero { display: grid; grid-template-columns: 1fr 440px; gap: 56px; align-items: center; padding: 44px 0 96px; }
-.demo iframe { display: block; width: 100%; height: 464px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); box-shadow: 0 24px 60px #0008; }
+.demo iframe { display: block; width: 100%; height: 508px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); box-shadow: 0 24px 60px #0008; }
 .demo p { margin-top: 12px; text-align: center; color: var(--muted); font-size: 15px; }
 
 .site main > section { scroll-margin-top: 20px; }
@@ -45,7 +45,7 @@ html { scroll-behavior: smooth; }
 .site dl { margin: 0; }
 .site dt { font-weight: 650; font-size: 18px; }
 .site dd { margin: 6px 0 0; color: #c9c6d4; }
-.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; padding: 36px 0 110px; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 28px; padding: 36px 0 110px; }
 
 .secure { background: var(--text); color: var(--on-accent); }
 .secure::before { content: ''; display: block; height: 20px; background: var(--bg) url(../border.svg) repeat-x center / 192px 20px; }

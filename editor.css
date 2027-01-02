@@ -7,7 +7,6 @@
 .inline { display: flex; align-items: center; gap: 6px; color: var(--muted); margin-left: 6px; }
 .inline > :not(.muted) { color: var(--text); }
 .inline input[type=range] { width: 88px; }
-.field { width: 58px; height: 34px; padding: 0 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .song-name { flex: 1 1 140px; width: 0; min-width: 120px; max-width: 320px; height: 38px; padding: 0 4px; border: 1px solid transparent; border-radius: 8px; background: none; font-size: 18px; font-weight: 600; }
 .song-name:hover { border-color: var(--line); }
 .transport .play { min-width: 104px; min-height: 42px; border-radius: 21px; font-size: 15px; }
@@ -17,6 +16,9 @@
 .position { min-width: 52px; text-align: center; font-size: 20px; font-weight: 500; }
 
 .files .languages { margin-right: 6px; }
+.extras { padding-top: 0; }
+#keys { margin-left: auto; }
+#tuning { width: 170px; text-overflow: ellipsis; }
 .lanes { display: grid; gap: 3px; padding: 0 14px 4px; }
 .lane { display: flex; align-items: stretch; height: 46px; border-radius: 10px; background: var(--surface); overflow: hidden; }
 .lane.selected { background: var(--raised); box-shadow: inset 4px 0 var(--track); }

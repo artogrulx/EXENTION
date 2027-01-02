@@ -1,7 +1,8 @@
 import { INSTRUMENTS, TUNINGS } from './instruments.js';
 import { Player, STEPS_PER_BAR, totalSteps, renderSong, encodeMp3, encodeWav } from './engine.js';
 import { t, soundName, songName, startI18n } from './i18n.js';
-import { IDS, emptySong, cleanSong, loadSaved } from './song.js';
+import { IDS, MAX_BARS, RHYTHMS, emptySong, cleanSong, fillRhythm, loadSaved } from './song.js';
+import { encodeMidi, decodeMidi, fitPitch, connectKeyboards } from './midi.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -29,6 +30,7 @@ function remember(snapshot = JSON.stringify(song)) {
   redoStack = [];
 }
 function changed() {
+  player.applyLevels();
   saveSong();
   refresh();
 }
@@ -40,12 +42,14 @@ function travel(from, to) {
 function loadSong(next) {
   song = next;
   selection = new Set();
-  player.applyLevels();
   changed();
 }
 
 const player = new Player(() => song, () => refresh());
 const notes = () => song.tracks[selected].notes;
+const TOOLS = ['pen', 'select', 'eraser'];
+const EFFECTS = ['swing', 'room', 'echo'];
+let clipboard = []; // Copied notes; their steps count from the first one.
 
 let status = null; // Kept as a key, so the message follows a language change.
 function setStatus(key, { isError = false, ...values } = {}) {
@@ -84,7 +88,6 @@ for (const id of IDS) {
   for (const key of ['mute', 'solo']) {
     lane[key].addEventListener('click', () => {
       song.tracks[id][key] = !song.tracks[id][key];
-      player.applyLevels();
       changed();
     });
   }
@@ -184,7 +187,7 @@ function draw() {
   const head = player.position();
   const rowOf = new Map(rows.map((r, i) => [r.pitch, i]));
   const sounding = new Set();
-  if (hover && !drag && !erasing && !hover.onNote && hover.step < steps) {
+  if (hover && !drag && tool === 'pen' && !hover.onNote && hover.step < steps) {
     // Shows where a click would put the next note.
     g.globalAlpha = 0.3;
     g.fillStyle = color;
@@ -216,6 +219,14 @@ function draw() {
       g.lineWidth = 2;
       g.stroke();
     }
+  }
+
+  if (drag?.mode === 'box') {
+    g.strokeStyle = colors.text;
+    g.lineWidth = 1;
+    g.setLineDash([4, 3]);
+    g.strokeRect(x(drag.from.step), drag.from.y - top, (drag.to.step - drag.from.step) * stepW, drag.to.y - drag.from.y);
+    g.setLineDash([]);
   }
 
   const headX = x(head);
@@ -308,8 +319,12 @@ function refresh() {
   $('play').querySelector('span').textContent = t(player.playing ? 'stop' : 'play');
   $('play').querySelector('use').setAttribute('href', `icons.svg#${player.playing ? 'stop' : 'play'}`);
   $('current').style.color = INSTRUMENTS[selected].color;
-  $('pen').setAttribute('aria-pressed', !erasing);
-  $('eraser').setAttribute('aria-pressed', erasing);
+  for (const id of TOOLS) $(id).setAttribute('aria-pressed', tool === id);
+  for (const id of EFFECTS) $(id).value = song[id];
+  for (const id of ['copy', 'duplicate']) $(id).disabled = !selection.size;
+  $('paste').disabled = !clipboard.length;
+  $('keys').setAttribute('aria-pressed', Boolean(disconnect));
+  $('metronome').setAttribute('aria-pressed', player.metronome);
   $('record').setAttribute('aria-pressed', recording);
   $('loop').setAttribute('aria-pressed', player.loop);
   $('space').style.width = `${KEY_W + totalSteps(song) * stepW}px`;
@@ -326,7 +341,7 @@ function animate() {
 
 /* ---------- Mouse, pen and touch ---------- */
 
-let erasing = false;
+let tool = 'pen'; // pen, select or eraser.
 let drag = null;
 let hover = null; // Cell under the pointer: { row, step, onNote }.
 let lastLength = 2;
@@ -338,7 +353,7 @@ function locate(e) {
   const { rows } = INSTRUMENTS[selected];
   const step = (cx - KEY_W + roll.scrollLeft) / stepW;
   const row = Math.floor((cy - RULER_H + roll.scrollTop) / ROW_H);
-  return { cx, cy, step, row, pitch: rows[row]?.pitch };
+  return { cx, cy, step, row, y: cy + roll.scrollTop, pitch: rows[row]?.pitch };
 }
 const noteAt = ({ step, pitch }) =>
   notes().findLast((n) => n.p === pitch && step >= n.s && step < n.s + n.l);
@@ -367,13 +382,24 @@ canvas.addEventListener('pointerdown', async (e) => {
   }
   const before = JSON.stringify(song);
   const hit = noteAt(at);
-  if (erasing || e.button === 2) {
+  if (tool === 'eraser' || e.button === 2) {
     drag = { mode: 'erase', before };
     if (hit) erase(hit);
     draw();
     return;
   }
   if (e.button !== 0) return;
+  if (e.shiftKey && hit) {
+    if (!selection.delete(hit)) selection.add(hit);
+    refresh();
+    return;
+  }
+  if (!hit && (tool === 'select' || e.shiftKey)) {
+    drag = { mode: 'box', before, from: at, to: at, kept: e.shiftKey ? [...selection] : [] };
+    selection = new Set(drag.kept);
+    draw();
+    return;
+  }
   if (hit) {
     if (!selection.has(hit)) selection = new Set([hit]);
     $('strength').value = hit.v;
@@ -404,7 +430,7 @@ canvas.addEventListener('pointermove', (e) => {
     const hit = at.cx >= KEY_W && at.cy >= RULER_H && noteAt(at);
     const nearEdge = hit && (hit.s + hit.l - at.step) * stepW < Math.min(8, (hit.l * stepW) / 3);
     canvas.style.cursor = at.cx < KEY_W || at.cy < RULER_H ? 'pointer'
-      : !hit ? 'crosshair' : erasing ? 'not-allowed' : nearEdge ? 'ew-resize' : 'move';
+      : !hit ? 'crosshair' : tool === 'eraser' ? 'not-allowed' : nearEdge ? 'ew-resize' : 'move';
     const inGrid = at.cx >= KEY_W && at.cy >= RULER_H && at.pitch !== undefined;
     const next = inGrid ? { row: at.row, step: Math.floor(at.step), onNote: Boolean(hit) } : null;
     if (JSON.stringify(next) !== JSON.stringify(hover)) {
@@ -414,7 +440,14 @@ canvas.addEventListener('pointermove', (e) => {
     return;
   }
   const steps = totalSteps(song);
-  if (drag.mode === 'erase') {
+  if (drag.mode === 'box') {
+    drag.to = at;
+    const { rows } = INSTRUMENTS[selected];
+    const [left, right] = [drag.from.step, at.step].sort((a, b) => a - b);
+    const [first, last] = [drag.from.row, at.row].sort((a, b) => a - b);
+    const pitches = new Set(rows.slice(Math.max(0, first), Math.max(0, last + 1)).map((r) => r.pitch));
+    selection = new Set([...drag.kept, ...notes().filter((n) => n.s < right && n.s + n.l > left && pitches.has(n.p))]);
+  } else if (drag.mode === 'erase') {
     const hit = at.cx >= KEY_W && noteAt(at);
     if (hit) erase(hit);
   } else if (drag.mode === 'draw') {
@@ -450,9 +483,9 @@ function endDrag() {
   if (!drag) return;
   const { before, mode } = drag;
   drag = null;
-  if (mode !== 'erase' && selected !== 'drum') lastLength = [...selection][0]?.l ?? lastLength;
+  if (!['erase', 'box'].includes(mode) && selected !== 'drum') lastLength = [...selection][0]?.l ?? lastLength;
   hover = null;
-  if (before === JSON.stringify(song)) return draw();
+  if (before === JSON.stringify(song)) return refresh();
   remember(before);
   changed();
 }
@@ -472,9 +505,8 @@ const heldKeys = new Map(); // key -> { pitch, release, step, instrument }
 let octave = 5;
 let recording = false;
 
-function pressKey(key, pitch) {
+function pressKey(key, pitch, strength = Number($('strength').value)) {
   if (heldKeys.has(key) || !INSTRUMENTS[selected].rows.some((r) => r.pitch === pitch)) return;
-  const strength = Number($('strength').value);
   const steps = totalSteps(song);
   heldKeys.set(key, {
     pitch, strength, instrument: selected,
@@ -517,7 +549,13 @@ document.addEventListener('keydown', (e) => {
   if (mod && !typing && e.code === 'KeyA') {
     e.preventDefault();
     selection = new Set(notes());
-    return draw();
+    return refresh();
+  }
+  const edit = { KeyC: copy, KeyX: cut, KeyV: paste, KeyD: duplicate }[e.code];
+  if (mod && !typing && edit) {
+    e.preventDefault();
+    edit();
+    return;
   }
   if (typing || mod || e.altKey) return;
   if (e.code === 'Space') {
@@ -526,13 +564,10 @@ document.addEventListener('keydown', (e) => {
     if (!e.repeat) togglePlay();
   } else if ((e.code === 'Delete' || e.code === 'Backspace') && selection.size) {
     e.preventDefault();
-    remember();
-    song.tracks[selected].notes = notes().filter((n) => !selection.has(n));
-    selection = new Set();
-    changed();
+    removeSelected();
   } else if (e.code.startsWith('Arrow') && e.target === canvas && selection.size) {
     e.preventDefault();
-    nudge(e.code);
+    nudge(e.code, e.shiftKey ? 12 : 1);
   } else if (!e.repeat && (e.code === 'KeyZ' || e.code === 'KeyX')) {
     octave = clamp(octave + (e.code === 'KeyX' ? 1 : -1), 2, 7);
     setStatus('sOctave', { n: octave - 1 });
@@ -544,10 +579,66 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('keyup', (e) => releaseKey(e.code));
 window.addEventListener('blur', () => [...heldKeys.keys()].forEach(releaseKey));
 
-function nudge(code) {
+function removeSelected() {
+  remember();
+  song.tracks[selected].notes = notes().filter((n) => !selection.has(n));
+  selection = new Set();
+  changed();
+}
+
+/* ---------- Copy and paste ---------- */
+
+/** Adds copied notes from a step on, making the song longer if they need it. */
+function place(list, from) {
+  const pitches = new Set(INSTRUMENTS[selected].rows.map((r) => r.pitch));
+  const added = list.filter((n) => pitches.has(n.p) && from + n.s < MAX_BARS * STEPS_PER_BAR).map((n) => ({ ...n, s: from + n.s }));
+  if (!added.length) {
+    setStatus('sNoPaste', { isError: true });
+    return;
+  }
+  remember();
+  const last = Math.max(...added.map((n) => n.s));
+  song.bars = Math.max(song.bars, Math.floor(last / STEPS_PER_BAR) + 1);
+  const taken = new Set(added.map((n) => `${n.s}:${n.p}`));
+  song.tracks[selected].notes = notes().filter((n) => !taken.has(`${n.s}:${n.p}`)).concat(added);
+  selection = new Set(added);
+  changed();
+  setStatus('sPasted', { n: added.length });
+  scrollToStep(from);
+}
+/** The selected notes with steps counted from the first one. */
+function lifted() {
+  const first = Math.min(...[...selection].map((n) => n.s));
+  return { first, list: [...selection].map((n) => ({ ...n, s: n.s - first })) };
+}
+function copy() {
+  if (!selection.size) return;
+  clipboard = lifted().list;
+  setStatus('sCopied', { n: clipboard.length });
+  refresh();
+}
+function cut() {
+  if (!selection.size) return;
+  copy();
+  removeSelected();
+}
+function paste() {
+  if (clipboard.length) place(clipboard, Math.floor(player.position()) % totalSteps(song));
+}
+function duplicate() {
+  if (!selection.size) return;
+  const { first, list } = lifted();
+  const span = Math.max(...list.map((n) => n.s + n.l));
+  // Longer phrases repeat on a whole beat, so the copy stays in time.
+  place(list, first + (span < 4 ? span : Math.ceil(span / 4) * 4));
+}
+for (const [id, action] of Object.entries({ copy, paste, duplicate })) $(id).addEventListener('click', action);
+
+/** Arrow keys move the selected notes; with Shift, up and down move an octave. */
+function nudge(code, jump) {
   const { rows } = INSTRUMENTS[selected];
   const dx = { ArrowLeft: -1, ArrowRight: 1 }[code] ?? 0;
-  const dp = { ArrowUp: 1, ArrowDown: -1 }[code] ?? 0;
+  const dp = (selected === 'drum' ? 1 : jump) * ({ ArrowUp: 1, ArrowDown: -1 }[code] ?? 0);
   const fits = [...selection].every((n) =>
     n.s + dx >= 0 && n.s + dx < totalSteps(song) && rows.some((r) => r.pitch === n.p + dp));
   if (!fits) return;
@@ -559,6 +650,39 @@ function nudge(code) {
   if (dp) preview([...selection][0].p);
   changed();
 }
+
+/* ---------- MIDI keyboard ---------- */
+
+let disconnect = null;
+$('keys').addEventListener('click', async () => {
+  $('keys').blur(); // So Space plays the song instead of pressing this button again.
+  if (disconnect) {
+    disconnect();
+    disconnect = null;
+    setStatus('sKeysOff');
+    refresh();
+    return;
+  }
+  if (!navigator.requestMIDIAccess) {
+    setStatus('sNoMidi', { isError: true });
+    return;
+  }
+  $('keys').disabled = true;
+  try {
+    await player.ready(); // The first note should not have to wait for the sound to start.
+    disconnect = await connectKeyboards({
+      press: (note, strength) => pressKey(`midi${note}`, fitPitch(selected, note), Math.max(0.1, strength)),
+      release: (note) => releaseKey(`midi${note}`),
+      onChange: (names) => (names.length ? setStatus('sKeys', { name: names.join(', ') }) : setStatus('sNoKeys')),
+    });
+  } catch (err) {
+    console.warn(err);
+    const denied = ['NotAllowedError', 'SecurityError'].includes(err.name);
+    setStatus(denied ? 'sKeysDenied' : 'sNoMidi', { isError: true });
+  }
+  $('keys').disabled = false;
+  refresh();
+});
 
 /* ---------- Toolbar ---------- */
 
@@ -592,9 +716,10 @@ $('loop').addEventListener('click', () => {
   player.loop = !player.loop;
   refresh();
 });
-for (const [id, value] of [['pen', false], ['eraser', true]]) {
+for (const id of TOOLS) {
   $(id).addEventListener('click', () => {
-    erasing = value;
+    tool = id;
+    if (id === 'select') setStatus('sSelect');
     refresh();
   });
 }
@@ -623,10 +748,53 @@ for (const id of ['bpm', 'bars']) {
     changed();
   });
 }
-for (const id of Object.keys(TUNINGS)) {
-  const option = new Option('', id);
-  option.dataset.t = id;
-  $('tuning').append(option);
+for (const [list, ids] of [['tuning', Object.keys(TUNINGS)], ['rhythm', Object.keys(RHYTHMS)]]) {
+  for (const id of ids) {
+    const option = new Option('', id);
+    option.dataset.t = id;
+    $(list).append(option);
+  }
+}
+$('rhythm').addEventListener('change', () => {
+  const rhythm = $('rhythm').value;
+  $('rhythm').value = '';
+  remember();
+  fillRhythm(song, rhythm);
+  select('drum');
+  changed();
+  setStatus('sRhythm', { name: t(rhythm) });
+});
+for (const id of EFFECTS) {
+  let before = null; // One undo step for the whole drag.
+  $(id).addEventListener('input', () => {
+    before ??= JSON.stringify(song);
+    song[id] = Number($(id).value);
+    player.applyLevels();
+  });
+  $(id).addEventListener('change', () => {
+    if (before) remember(before);
+    before = null;
+    changed();
+  });
+}
+$('metronome').addEventListener('click', () => {
+  player.metronome = !player.metronome;
+  refresh();
+});
+let taps = [];
+$('tap').addEventListener('pointerdown', tapTempo); // The press itself, not its release, keeps time.
+$('tap').addEventListener('click', (e) => {
+  if (e.detail === 0) tapTempo(e);
+});
+function tapTempo({ timeStamp }) {
+  if (timeStamp - taps.at(-1) > 2000) taps = [];
+  taps = [...taps, timeStamp].slice(-8);
+  if (taps.length < 2) return;
+  const bpm = clamp(Math.round((60000 * (taps.length - 1)) / (timeStamp - taps[0])), 40, 240);
+  if (taps.length === 2) remember();
+  song.bpm = bpm;
+  changed();
+  setStatus('sTap', { n: bpm });
 }
 $('tuning').addEventListener('change', () => {
   remember();
@@ -673,22 +841,29 @@ $('file').addEventListener('change', async () => {
   $('file').value = '';
   if (!file) return;
   try {
-    const next = cleanSong(JSON.parse(await file.text()));
+    const data = await file.arrayBuffer();
+    const isMidi = new TextDecoder().decode(data.slice(0, 4)) === 'MThd';
+    const { song: next, cut } = isMidi
+      ? decodeMidi(data, file.name.replace(/\.midi?$/i, ''))
+      : { song: cleanSong(JSON.parse(new TextDecoder().decode(data))) };
     remember();
     player.seek(0);
     loadSong(next);
-    setStatus('sOpened', { name: next.name });
-  } catch {
+    setStatus(cut ? 'sCut' : isMidi ? 'sOpenedMidi' : 'sOpened', { name: next.name });
+  } catch (err) {
+    console.warn(err);
     setStatus('sBadFile', { isError: true });
   }
 });
 
 const exportButtons = ['mp3', 'wav'].map($);
+function isEmpty() {
+  const empty = !IDS.some((id) => song.tracks[id].notes.some((n) => n.s < totalSteps(song)));
+  if (empty) setStatus('sEmpty', { isError: true });
+  return empty;
+}
 async function exportSong(make, done) {
-  if (!IDS.some((id) => song.tracks[id].notes.some((n) => n.s < totalSteps(song)))) {
-    setStatus('sEmpty', { isError: true });
-    return;
-  }
+  if (isEmpty()) return;
   exportButtons.forEach((b) => { b.disabled = true; });
   setStatus('sPreparing');
   try {
@@ -709,6 +884,12 @@ $('wav').addEventListener('click', () => exportSong(encodeWav, (blob) => {
   download(blob, fileName('wav'));
   setStatus('sWav');
 }));
+
+$('midi').addEventListener('click', () => {
+  if (isEmpty()) return;
+  download(encodeMidi(song, (id) => t(id)), fileName('mid'));
+  setStatus('sMidi');
+});
 
 /* ---------- Start ---------- */
 

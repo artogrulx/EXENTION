@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.2.0
+
+- Open MIDI files: each part goes to the closest of the four instruments
+- Play and record with a MIDI keyboard, with touch strength and the sustain pedal
+
+## 5.1.0
+
+- Ready rhythms: Pop, Rock, Dance, Hip-hop, Reggae, Maqsum, Baladi and Saidi
+- Select several notes, then copy, cut, paste or repeat them
+- Swing, room and echo
+- Metronome and tap tempo
+- MIDI export for other music programs, with the qanun's quarter tones
+- Four more chords: minor 7, major 7, sus4 and diminished
+- Popup: rhythms, tempo and copying a bar
+
 ## 5.0.0
 
 - Azerbaijani, Russian and English, with a switch at the top
