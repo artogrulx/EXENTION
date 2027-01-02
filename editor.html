@@ -26,7 +26,7 @@
       <button id="new" class="btn" data-t="new"></button>
       <button id="open" class="btn" data-t="open"></button>
       <button id="save" class="btn" data-t="save"></button>
-      <input id="file" type="file" accept=".json,application/json" hidden />
+      <input id="file" type="file" accept=".json,.mid,.midi,application/json,audio/midi" hidden />
       <button id="wav" class="btn" data-t-label="getWav" data-t-title="getWav"><svg><use href="icons.svg#download"/></svg>WAV</button>
       <button id="mp3" class="btn primary" data-t-label="getMp3" data-t-title="getMp3"><svg><use href="icons.svg#download"/></svg>MP3</button>
     </div>
@@ -42,6 +42,7 @@
     <label class="inline"><span class="muted" data-t="room"></span> <input id="room" type="range" min="0" max="1" step="0.05" /></label>
     <label class="inline"><span class="muted" data-t="echo"></span> <input id="echo" type="range" min="0" max="1" step="0.05" /></label>
     <label class="inline"><span class="muted" data-t="zoom"></span> <input id="zoom" type="range" min="10" max="48" value="24" /></label>
+    <button id="keys" class="btn" aria-pressed="false" data-t-title="keysTip"><svg><use href="icons.svg#piano"/></svg><span data-t="keys"></span></button>
     <button id="midi" class="btn" data-t-label="getMidi" data-t-title="getMidi"><svg><use href="icons.svg#download"/></svg>MIDI</button>
   </div>
 

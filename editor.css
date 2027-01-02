@@ -17,7 +17,7 @@
 
 .files .languages { margin-right: 6px; }
 .extras { padding-top: 0; }
-#midi { margin-left: auto; }
+#keys { margin-left: auto; }
 #tuning { width: 170px; text-overflow: ellipsis; }
 .lanes { display: grid; gap: 3px; padding: 0 14px 4px; }
 .lane { display: flex; align-items: stretch; height: 46px; border-radius: 10px; background: var(--surface); overflow: hidden; }

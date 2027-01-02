@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.2.0
+
+- Open MIDI files: each part goes to the closest of the four instruments
+- Play and record with a MIDI keyboard, with touch strength and the sustain pedal
+
 ## 5.1.0
 
 - Ready rhythms: Pop, Rock, Dance, Hip-hop, Reggae, Maqsum, Baladi and Saidi

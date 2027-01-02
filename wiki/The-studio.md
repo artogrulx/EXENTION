@@ -20,6 +20,19 @@ Press **Full studio** in the popup. It works on the same song.
 
 `A S D F G H J K L` are white keys, `W E T Y U O` are black keys, `Z` and `X` change the octave. Press **Record** to keep what you play.
 
+## Playing with a MIDI keyboard
+
+1. Plug in the keyboard and press **MIDI keyboard**.
+2. The browser asks whether the studio may use MIDI devices. Choose **Allow**.
+3. Play. The notes go to the selected instrument, as loud as you strike them, and the sustain pedal works.
+4. Press **Record** to keep what you play.
+
+For the drums, the usual drum notes of pads and keyboards work: 36 is the kick, 38 the snare and 42 the closed hat.
+
+## Opening MIDI files
+
+Press **Open** and choose a `.mid` file. Guitars and basses go to the guitar, plucked instruments such as dulcimer, harp and koto to the qanun, drums to the drums, and everything else to the piano. Notes are moved to the nearest sixteenth, notes that are too high or low move by octaves, and a song can have 64 bars. Only the first tempo is used.
+
 ## Rhythm and sound
 
 - **Rhythm** replaces the drums with a ready pattern: Pop, Rock, Dance, Hip-hop, Reggae, Maqsum, Baladi or Saidi.

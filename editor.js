@@ -2,7 +2,7 @@ import { INSTRUMENTS, TUNINGS } from './instruments.js';
 import { Player, STEPS_PER_BAR, totalSteps, renderSong, encodeMp3, encodeWav } from './engine.js';
 import { t, soundName, songName, startI18n } from './i18n.js';
 import { IDS, MAX_BARS, RHYTHMS, emptySong, cleanSong, fillRhythm, loadSaved } from './song.js';
-import { encodeMidi } from './midi.js';
+import { encodeMidi, decodeMidi, fitPitch, connectKeyboards } from './midi.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -323,6 +323,7 @@ function refresh() {
   for (const id of EFFECTS) $(id).value = song[id];
   for (const id of ['copy', 'duplicate']) $(id).disabled = !selection.size;
   $('paste').disabled = !clipboard.length;
+  $('keys').setAttribute('aria-pressed', Boolean(disconnect));
   $('metronome').setAttribute('aria-pressed', player.metronome);
   $('record').setAttribute('aria-pressed', recording);
   $('loop').setAttribute('aria-pressed', player.loop);
@@ -504,9 +505,8 @@ const heldKeys = new Map(); // key -> { pitch, release, step, instrument }
 let octave = 5;
 let recording = false;
 
-function pressKey(key, pitch) {
+function pressKey(key, pitch, strength = Number($('strength').value)) {
   if (heldKeys.has(key) || !INSTRUMENTS[selected].rows.some((r) => r.pitch === pitch)) return;
-  const strength = Number($('strength').value);
   const steps = totalSteps(song);
   heldKeys.set(key, {
     pitch, strength, instrument: selected,
@@ -650,6 +650,39 @@ function nudge(code, jump) {
   if (dp) preview([...selection][0].p);
   changed();
 }
+
+/* ---------- MIDI keyboard ---------- */
+
+let disconnect = null;
+$('keys').addEventListener('click', async () => {
+  $('keys').blur(); // So Space plays the song instead of pressing this button again.
+  if (disconnect) {
+    disconnect();
+    disconnect = null;
+    setStatus('sKeysOff');
+    refresh();
+    return;
+  }
+  if (!navigator.requestMIDIAccess) {
+    setStatus('sNoMidi', { isError: true });
+    return;
+  }
+  $('keys').disabled = true;
+  try {
+    await player.ready(); // The first note should not have to wait for the sound to start.
+    disconnect = await connectKeyboards({
+      press: (note, strength) => pressKey(`midi${note}`, fitPitch(selected, note), Math.max(0.1, strength)),
+      release: (note) => releaseKey(`midi${note}`),
+      onChange: (names) => (names.length ? setStatus('sKeys', { name: names.join(', ') }) : setStatus('sNoKeys')),
+    });
+  } catch (err) {
+    console.warn(err);
+    const denied = ['NotAllowedError', 'SecurityError'].includes(err.name);
+    setStatus(denied ? 'sKeysDenied' : 'sNoMidi', { isError: true });
+  }
+  $('keys').disabled = false;
+  refresh();
+});
 
 /* ---------- Toolbar ---------- */
 
@@ -808,12 +841,17 @@ $('file').addEventListener('change', async () => {
   $('file').value = '';
   if (!file) return;
   try {
-    const next = cleanSong(JSON.parse(await file.text()));
+    const data = await file.arrayBuffer();
+    const isMidi = new TextDecoder().decode(data.slice(0, 4)) === 'MThd';
+    const { song: next, cut } = isMidi
+      ? decodeMidi(data, file.name.replace(/\.midi?$/i, ''))
+      : { song: cleanSong(JSON.parse(new TextDecoder().decode(data))) };
     remember();
     player.seek(0);
     loadSong(next);
-    setStatus('sOpened', { name: next.name });
-  } catch {
+    setStatus(cut ? 'sCut' : isMidi ? 'sOpenedMidi' : 'sOpened', { name: next.name });
+  } catch (err) {
+    console.warn(err);
     setStatus('sBadFile', { isError: true });
   }
 });

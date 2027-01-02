@@ -129,3 +129,71 @@ test('MIDI files hold the tempo, notes, swing and quarter tones', async () => {
   assert.deepEqual(qanun.filter((e) => e.status >> 4 === 8).map((e) => e.time), [480, 720]);
   assert.deepEqual(on(drum), [[180, 9, 38]]);
 });
+
+const toBuffer = (...bytes) => new Uint8Array(bytes.flat()).buffer;
+const text = (s) => [...s].map((c) => c.charCodeAt(0));
+const midiFile = (events, { division = [0, 96], extra = [] } = {}) =>
+  toBuffer(text('MThd'), 0, 0, 0, 6, 0, 0, 0, 1, division, extra, text('MTrk'), 0, 0, 0, events.length, events);
+
+test('a song survives being saved and opened as MIDI', async () => {
+  const { demoSong, fillRhythm, cleanSong } = await import('../../song.js');
+  const { encodeMidi, decodeMidi } = await import('../../midi.js');
+  const list = (song, id) => song.tracks[id].notes.map((n) => `${n.s}:${n.l}:${n.p}`).sort();
+  for (const swing of [0, 0.5, 1]) {
+    const song = { ...cleanSong(demoSong()), swing, tuning: 'bayati' };
+    fillRhythm(song, 'maqsum');
+    song.tracks.qanun.notes.push({ s: 9, l: 3, p: 76, v: 0.6 });
+    const { song: back, cut } = decodeMidi(await encodeMidi(song).arrayBuffer(), 'x');
+    assert.equal(cut, false);
+    for (const key of ['name', 'bpm', 'bars', 'tuning']) assert.equal(back[key], song[key], key);
+    for (const id of Object.keys(song.tracks)) assert.deepEqual(list(back, id), list(song, id), `${id}, swing ${swing}`);
+  }
+});
+
+test('MIDI files from other programs are understood', async () => {
+  const { decodeMidi } = await import('../../midi.js');
+  const { song, cut } = decodeMidi(midiFile([
+    0, 0xff, 0x51, 3, 0x0a, 0x2c, 0x2b, // 90 beats a minute
+    0, 0xf0, 2, 1, 0xf7, // A device message, to be skipped
+    0, 0xc1, 33, // Bass guitar
+    0, 0x91, 28, 127, // Too low for the guitar
+    48, 28, 0, // Running status; strength 0 ends the note
+    0, 0x99, 35, 100, 2, 0x89, 35, 0, // Kick, two ticks long
+    22, 0x90, 60, 64, 25, 0x80, 60, 0, // Starts at tick 72, so on step 3
+    0, 0xff, 0x2f, 0,
+  ], { extra: [] }), 'My song');
+  assert.equal(song.name, 'My song');
+  assert.equal(song.bpm, 90);
+  assert.equal(cut, false);
+  assert.deepEqual(song.tracks.guitar.notes.map(({ s, l, p }) => [s, l, p]), [[0, 2, 40]]);
+  assert.deepEqual(song.tracks.drum.notes.map(({ s, l, p }) => [s, l, p]), [[2, 1, 0]]);
+  assert.deepEqual(song.tracks.piano.notes.map(({ s, l, p }) => [s, l, p]), [[3, 1, 60]]);
+
+  // Tick 0 and bar 101: the second note does not fit.
+  const long = decodeMidi(midiFile([0, 0x90, 60, 64, 24, 60, 0, 0x82, 0xac, 0, 60, 64, 24, 60, 0, 0, 0xff, 0x2f, 0]), 'x');
+  assert.equal(long.cut, true);
+  assert.equal(long.song.tracks.piano.notes.length, 1);
+});
+
+test('damaged MIDI files are refused, and never hang', async () => {
+  const { decodeMidi, encodeMidi } = await import('../../midi.js');
+  const { demoSong } = await import('../../song.js');
+  const good = new Uint8Array(await encodeMidi(demoSong()).arrayBuffer());
+  for (const bad of [toBuffer(text('MThd')), midiFile([0, 60, 60]), midiFile([0, 0xff, 0x2f, 0]), midiFile([0, 0x90, 60, 1], { division: [0xe7, 40] }), good.slice(0, 300).buffer]) {
+    assert.throws(() => decodeMidi(bad, 'x'));
+  }
+  let seed = 1;
+  const random = (n) => (seed = (seed * 48271) % 2147483647) % n;
+  const started = Date.now();
+  for (let i = 0; i < 2000; i++) {
+    const broken = good.slice();
+    for (let j = 0; j < 5; j++) broken[random(broken.length)] = random(256);
+    try {
+      const { song } = decodeMidi(broken.buffer, 'x');
+      assert.ok(song.bars <= 64 && song.bpm >= 40 && song.bpm <= 240);
+    } catch (err) {
+      assert.ok(!(err instanceof assert.AssertionError), err);
+    }
+  }
+  assert.ok(Date.now() - started < 20_000);
+});

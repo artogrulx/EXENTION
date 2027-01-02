@@ -14,11 +14,12 @@ Azerbaijani, Russian and English.
 - Select, copy, paste and repeat notes.
 - Swing, room and echo, with volume, mute and solo for each instrument.
 - Metronome and tap tempo.
+- Play and record with a MIDI keyboard, and open MIDI files.
 - Export to MP3, WAV or MIDI, or save the song as a file to edit later.
 
 Website and live demo: <https://artogrulx.github.io/EXENTION/>
 
-The extension asks for no permissions, its security policy blocks network access, and your songs
+The extension installs without any permissions (the browser asks only if you connect a MIDI keyboard), its security policy blocks network access, and your songs
 stay in your browser.
 
 ## Install
@@ -37,7 +38,7 @@ Needs Chrome 116 or newer, or another Chromium browser such as Edge or Brave.
 | `editor.html`, `editor.css`, `styles.css`, `editor.js` | Music editor |
 | `instruments.js` | Sounds of the four instruments, all synthesized |
 | `engine.js` | Mixer, playback, MP3 and WAV export |
-| `midi.js` | MIDI export |
+| `midi.js` | MIDI files and MIDI keyboards |
 | `i18n.js` | Text in three languages and the language switch |
 | `song.js` | Song format, rhythms and the demo song |
 | `popup.html`, `popup.css`, `popup.js` | Beat maker popup, opens the full studio |
